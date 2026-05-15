@@ -2411,6 +2411,7 @@
     const REMOTE_API_BASE = window.MAAS_API_BASE || (location.hostname.endsWith("vercel.app") ? "" : "https://files-mentioned-by-the-user-maas.vercel.app");
     const DOUBAO_ENDPOINT = window.MAAS_LLM_ENDPOINT || (IS_LOCAL_FILE ? "http://127.0.0.1:8787/doubao/chat" : `${REMOTE_API_BASE}/api/doubao/chat`);
     const COMPARE_ENDPOINT = window.MAAS_COMPARE_ENDPOINT || (IS_LOCAL_FILE ? "http://127.0.0.1:8790/compare" : `${REMOTE_API_BASE}/api/compare`);
+    const LLM_TIMEOUT_MS = 9000;
 
     function avatarImg(char, className = "mini-avatar") {
       return `<span class="${className}"><img src="${char.image || "assets/avatar-custom.svg"}" alt="${char.name}头像"></span>`;
@@ -2761,14 +2762,28 @@
       return pick(bank[main] || bank["日常"]);
     }
 
+    async function fetchJsonWithTimeout(url, options = {}, timeout = LLM_TIMEOUT_MS) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeout);
+      try {
+        const response = await fetch(url, { ...options, signal: controller.signal });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `Request error: ${response.status}`);
+        return data;
+      } catch (error) {
+        if (error.name === "AbortError") throw new Error("模型响应超时，已切换本地兜底");
+        throw error;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function callDoubao(payload) {
-      const response = await fetch(DOUBAO_ENDPOINT, {
+      const data = await fetchJsonWithTimeout(DOUBAO_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
-      if (!response.ok) throw new Error(`Doubao proxy error: ${response.status}`);
-      const data = await response.json();
       if (!data.ok) throw new Error(data.error || "Doubao proxy returned an error.");
       return data;
     }
@@ -2779,7 +2794,7 @@
         const data = await callDoubao(payload);
         return { provider, label: "豆包", messages: data.messages, reply: data.reply };
       }
-      const response = await fetch(COMPARE_ENDPOINT, {
+      const data = await fetchJsonWithTimeout(COMPARE_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -2787,8 +2802,6 @@
           providers: [provider]
         })
       });
-      if (!response.ok) throw new Error(`Multi-model proxy error: ${response.status}`);
-      const data = await response.json();
       if (!data.ok) throw new Error(data.error || "Multi-model proxy returned an error.");
       const result = (data.results || [])[0];
       if (!result || !result.ok) throw new Error(result?.error || `${provider} 未接通`);
@@ -2843,7 +2856,7 @@
       box.innerHTML = `<div class="model-result"><b>真实聊天擂台开跑中...</b><p style="margin:0;color:var(--muted);">同一条输入会先按用户端私聊口径请求豆包、智谱、DeepSeek，再做本地体验评分。</p></div>`;
       try {
         const char = currentCharacter();
-        const response = await fetch(COMPARE_ENDPOINT, {
+        const data = await fetchJsonWithTimeout(COMPARE_ENDPOINT, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -2867,7 +2880,6 @@
             messages: []
           })
         });
-        const data = await response.json();
         if (!data.ok) throw new Error(data.error || "模型擂台请求失败");
         renderArenaResults(data.results || []);
       } catch (error) {
@@ -3143,19 +3155,30 @@
       const char = currentCharacter();
       state.typing[state.character] = true;
       renderChat();
-      const result = await generateChatMessages(char, text);
-      const replies = result.messages;
-      const list = state.messages[state.character] || [];
-      replies.forEach((line, idx) => {
-        list.push({ who: "ai", text: line, time: idx === replies.length - 1 ? nowTime() : "" });
-      });
-      state.typing[state.character] = false;
-      save();
-      renderChat();
-      if (result.source !== "local") {
-        toast(`${result.label || currentModelLabel()}已生成这次回复`);
-      } else {
-        toast(`${currentModelLabel()}未连接，当前是本地临时回复`);
+      try {
+        const result = await generateChatMessages(char, text);
+        const replies = result.messages;
+        const list = state.messages[state.character] || [];
+        replies.forEach((line, idx) => {
+          list.push({ who: "ai", text: line, time: idx === replies.length - 1 ? nowTime() : "" });
+        });
+        if (result.source !== "local") {
+          toast(`${result.label || currentModelLabel()}已生成这次回复`);
+        } else {
+          toast(`${currentModelLabel()}未连接，当前是本地临时回复`);
+        }
+      } catch (error) {
+        console.warn("Chat reply failed, force local fallback.", error);
+        const replies = localChatReply(char, text);
+        const list = state.messages[state.character] || [];
+        replies.forEach((line, idx) => {
+          list.push({ who: "ai", text: line, time: idx === replies.length - 1 ? nowTime() : "" });
+        });
+        toast("网络不稳，已切换本地临时回复");
+      } finally {
+        state.typing[state.character] = false;
+        save();
+        renderChat();
       }
     }
 
