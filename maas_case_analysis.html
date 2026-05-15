@@ -1,0 +1,3377 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MaaS 关系陪伴社区原型</title>
+  <style>
+    :root {
+      --bg: #fff1f7;
+      --panel: #ffffff;
+      --ink: #412433;
+      --soft-ink: #7d5267;
+      --muted: #aa8194;
+      --line: #f1cbdc;
+      --blue: #ff75ac;
+      --blue-soft: #ffe8f2;
+      --green: #ff8fbd;
+      --green-soft: #fff0f6;
+      --rose: #e9538e;
+      --rose-soft: #ffe3ef;
+      --gold: #b97625;
+      --gold-soft: #fff2cf;
+      --shadow: 0 18px 50px rgba(202, 82, 137, .16);
+      --radius: 8px;
+      --sidebar: 292px;
+      --rail: 74px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(255, 117, 172, .14), transparent 34%),
+        linear-gradient(315deg, rgba(255, 214, 232, .35), transparent 38%),
+        url("assets/bg-cute.svg") center/560px,
+        var(--bg);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: var(--rail) var(--sidebar) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .rail {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 10px;
+      background: linear-gradient(180deg, #ff76ad, #f45d9a);
+      color: #fff;
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fff, #ffe3ef);
+      color: #e9538e;
+      font-weight: 900;
+    }
+
+    .rail-btn {
+      width: 46px;
+      height: 46px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: #ffe9f2;
+      font-size: 21px;
+    }
+
+    .rail-btn.active,
+    .rail-btn:hover {
+      background: rgba(255, 255, 255, .12);
+      color: #fff;
+    }
+
+    .rail-spacer {
+      flex: 1;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      border-right: 1px solid var(--line);
+      background: rgba(255, 247, 251, .92);
+      backdrop-filter: blur(16px);
+      padding: 22px 18px;
+    }
+
+    .profile {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #ff9bc4, #ffc7df);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+      overflow: hidden;
+      box-shadow: 0 8px 18px rgba(233, 83, 142, .18);
+    }
+
+    .avatar img,
+    .mini-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile b {
+      display: block;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .profile span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .side-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 22px 0 12px;
+    }
+
+    .side-title h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .character-list,
+    .room-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .character-card,
+    .room-card {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      text-align: left;
+      padding: 12px;
+      transition: .18s ease;
+    }
+
+    .character-card.active,
+    .character-card:hover,
+    .room-card.active,
+    .room-card:hover {
+      border-color: rgba(47, 111, 214, .55);
+      box-shadow: 0 8px 18px rgba(47, 111, 214, .10);
+      transform: translateY(-1px);
+    }
+
+    .char-top {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .mini-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: #fff0f6;
+      color: var(--rose);
+      font-weight: 900;
+      overflow: hidden;
+    }
+
+    .char-top b,
+    .room-card b {
+      display: block;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .char-top span,
+    .room-card span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .meter {
+      height: 7px;
+      margin-top: 10px;
+      border-radius: 999px;
+      background: #edf1f5;
+      overflow: hidden;
+    }
+
+    .meter > i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+    }
+
+    .main {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 74px;
+      padding: 0 28px;
+      border-bottom: 1px solid rgba(223, 229, 236, .92);
+      background: rgba(255, 244, 249, .88);
+      backdrop-filter: blur(18px);
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+
+    .topbar p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .82);
+      gap: 4px;
+    }
+
+    .tab {
+      min-height: 34px;
+      border: 0;
+      border-radius: 7px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--soft-ink);
+      font-weight: 800;
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, #ff75ac, #ff9bc4);
+      color: #fff;
+    }
+
+    .workspace {
+      min-width: 0;
+      padding: 24px 28px 34px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .community-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .feed {
+      display: grid;
+      gap: 16px;
+    }
+
+    .composer,
+    .post,
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, .95);
+      box-shadow: 0 10px 28px rgba(21, 32, 51, .06);
+    }
+
+    .composer {
+      padding: 16px;
+    }
+
+    .composer-row {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .composer input {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 12px;
+      outline: none;
+      background: #f9fafc;
+    }
+
+    .primary,
+    .ghost,
+    .soft {
+      min-height: 38px;
+      border-radius: 8px;
+      padding: 0 14px;
+      font-weight: 800;
+    }
+
+    .primary {
+      border: 1px solid var(--blue);
+      background: linear-gradient(135deg, #ff75ac, #ff9bc4);
+      color: #fff;
+    }
+
+    .ghost {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--soft-ink);
+    }
+
+    .soft {
+      border: 1px solid transparent;
+      background: #fff0f6;
+      color: #d84882;
+    }
+
+    .post {
+      padding: 18px;
+    }
+
+    .post-head {
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .post-title {
+      margin: 12px 0 8px;
+      font-size: 22px;
+      line-height: 1.3;
+    }
+
+    .post-body {
+      margin: 0;
+      color: #344255;
+    }
+
+    .post-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .action {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--soft-ink);
+      padding: 0 11px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .action.liked {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .comments {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .comment {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .comment .mini-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 13px;
+    }
+
+    .comment p {
+      margin: 2px 0 0;
+      color: #4f5e70;
+      font-size: 14px;
+    }
+
+    .comment.pending {
+      opacity: .72;
+    }
+
+    .comment.pending p {
+      color: #aa8194;
+      font-style: italic;
+    }
+
+    .comment.pending .mini-avatar {
+      animation: typing-pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes typing-pulse {
+      0%, 100% { transform: scale(1); opacity: .75; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    .side-panel {
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel {
+      padding: 18px;
+    }
+
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      min-height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      padding: 0 11px;
+      color: var(--soft-ink);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .chip.active {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .daily {
+      display: grid;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .daily-item {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 8px;
+      background: #fff7fb;
+    }
+
+    .daily-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    .chat-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 20px;
+      height: calc(100vh - 132px);
+      min-height: 620px;
+    }
+
+    .phone {
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      border: 1px solid #cfd8e3;
+      border-radius: 18px;
+      background: #f9fafb;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .phone-head {
+      min-height: 66px;
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) 150px 46px;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .phone-head .mini-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+    }
+
+    .phone-head b {
+      display: block;
+    }
+
+    .phone-head span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .phone-head > div:nth-child(2) {
+      text-align: center;
+    }
+
+    .model-select {
+      width: 100%;
+      height: 34px;
+      border: 1px solid #f1cbdc;
+      border-radius: 8px;
+      padding: 0 9px;
+      background: #fff7fb;
+      color: #7d5267;
+      font-size: 13px;
+      font-weight: 800;
+      outline: none;
+    }
+
+    .chat-log {
+      min-height: 0;
+      overflow: auto;
+      padding: 18px;
+      background:
+        linear-gradient(180deg, rgba(255, 248, 252, .66), rgba(255, 232, 242, .72)),
+        url("assets/bg-chat-pink.svg") center/360px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .time {
+      align-self: center;
+      padding: 3px 9px;
+      border-radius: 5px;
+      background: rgba(143, 153, 166, .18);
+      color: #9c7185;
+      font-size: 12px;
+    }
+
+    .message {
+      max-width: min(520px, 82%);
+      display: grid;
+      gap: 4px;
+    }
+
+    .message.ai {
+      align-self: flex-start;
+    }
+
+    .message.user {
+      align-self: flex-end;
+    }
+
+    .bubble {
+      padding: 10px 12px;
+      border-radius: 9px;
+      box-shadow: 0 2px 8px rgba(21, 32, 51, .08);
+      white-space: pre-wrap;
+    }
+
+    .message.ai .bubble {
+      border: 1px solid #e1e7ef;
+      background: rgba(255, 255, 255, .96);
+      color: #4a2b3a;
+    }
+
+    .message.user .bubble {
+      background: #ffd2e4;
+      color: #4a2b3a;
+    }
+
+    .message small {
+      color: #8792a2;
+      font-size: 12px;
+    }
+
+    .sticker-bubble {
+      width: 148px;
+      min-height: 128px;
+      display: grid;
+      place-items: center;
+      gap: 6px;
+      padding: 12px;
+      border: 1px solid #ffd2e4;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #fff7fb, #ffe2ee);
+      box-shadow: 0 8px 18px rgba(233, 83, 142, .12);
+      text-align: center;
+    }
+
+    .sticker-face {
+      width: 76px;
+      height: 76px;
+      border-radius: 28px 28px 34px 34px;
+      background:
+        radial-gradient(circle at 34% 48%, #4a2b3a 0 5px, transparent 6px),
+        radial-gradient(circle at 66% 48%, #4a2b3a 0 5px, transparent 6px),
+        radial-gradient(circle at 30% 62%, rgba(255, 117, 172, .42) 0 8px, transparent 9px),
+        radial-gradient(circle at 70% 62%, rgba(255, 117, 172, .42) 0 8px, transparent 9px),
+        #fff;
+      border: 3px solid #ffb8d4;
+      position: relative;
+    }
+
+    .sticker-face::before,
+    .sticker-face::after {
+      content: "";
+      position: absolute;
+      top: -12px;
+      width: 25px;
+      height: 25px;
+      border-radius: 8px 999px 8px 999px;
+      background: #fff;
+      border: 3px solid #ffb8d4;
+    }
+
+    .sticker-face::before {
+      left: 10px;
+      transform: rotate(-16deg);
+    }
+
+    .sticker-face::after {
+      right: 10px;
+      transform: rotate(106deg);
+    }
+
+    .sticker-label {
+      color: #b64f7a;
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .input-area {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .quick-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .quick {
+      white-space: nowrap;
+      min-height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--soft-ink);
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .text-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+    }
+
+    .text-row textarea {
+      resize: none;
+      height: 46px;
+      max-height: 120px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .insight {
+      min-height: 0;
+      overflow: auto;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      padding: 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+    }
+
+    .stat b {
+      display: block;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .memory-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .memory {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      color: #2b4b7a;
+      font-size: 14px;
+    }
+
+    .training-layout {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .deliverable-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .deliverable-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .standard-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .standard-list li {
+      position: relative;
+      padding-left: 26px;
+      color: #344255;
+    }
+
+    .standard-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .55em;
+      width: 13px;
+      height: 13px;
+      border-radius: 4px;
+      background: var(--green);
+      box-shadow: inset 0 0 0 3px var(--green-soft);
+    }
+
+    .deliverable-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      font-size: 14px;
+    }
+
+    .deliverable-table th,
+    .deliverable-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .deliverable-table th {
+      background: #f7f9fc;
+      color: #263548;
+      font-weight: 900;
+    }
+
+    .deliverable-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .model-lab {
+      display: grid;
+      gap: 12px;
+    }
+
+    .model-lab textarea {
+      width: 100%;
+      min-height: 88px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      resize: vertical;
+      outline: none;
+      background: #fff;
+    }
+
+    .model-result {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffafd;
+    }
+
+    .model-result.error {
+      background: #fff4f2;
+      color: #9b3f35;
+    }
+
+    .model-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .model-messages {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mini-bubble {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #ffe5f0;
+      color: #6f3e55;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .score-pill {
+      padding: 8px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--soft-ink);
+    }
+
+    .score-pill b {
+      display: block;
+      color: var(--rose);
+      font-size: 18px;
+    }
+
+    .prompt-block {
+      border: 1px solid #cfd8e3;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #111827;
+      color: #e8eef7;
+    }
+
+    .prompt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(255, 255, 255, .05);
+      color: #c8d2df;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .prompt-block pre {
+      margin: 0;
+      max-height: 360px;
+      overflow: auto;
+      padding: 16px;
+      white-space: pre-wrap;
+      font: 13px/1.62 Consolas, Menlo, "Microsoft YaHei", monospace;
+    }
+
+    .scenario-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .scenario {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      text-align: left;
+    }
+
+    .scenario.active {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .scenario b {
+      display: block;
+    }
+
+    .scenario span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .coach-card {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: 0 10px 28px rgba(21, 32, 51, .06);
+    }
+
+    .coach-prompt {
+      padding: 16px;
+      border-radius: 8px;
+      background: #f7f9fc;
+      color: #354458;
+    }
+
+    .coach-card textarea {
+      width: 100%;
+      min-height: 126px;
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .score-card {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcff;
+    }
+
+    .score-card b {
+      display: block;
+      font-size: 22px;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 8px;
+      background: var(--green-soft);
+      color: #245d52;
+    }
+
+    .studio-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      color: #3d4b5d;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .field textarea {
+      min-height: 94px;
+      resize: vertical;
+    }
+
+    .preview-card {
+      position: sticky;
+      top: 98px;
+      overflow: hidden;
+    }
+
+    .preview-cover {
+      height: 128px;
+      background:
+        linear-gradient(135deg, rgba(47, 111, 214, .72), rgba(22, 149, 127, .66)),
+        url("assets/image1.jpeg") center/cover;
+    }
+
+    .preview-body {
+      padding: 24px 18px 18px;
+      background: #fff;
+    }
+
+    .preview-name {
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .preview-name .avatar {
+      border: 3px solid #ffe8f2;
+      flex: 0 0 auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 30;
+      max-width: 360px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #111827;
+      color: #fff;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: .2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .live2d-stage {
+      position: fixed;
+      right: 22px;
+      bottom: 18px;
+      z-index: 18;
+      width: min(10cm, 42vw);
+      height: min(5cm, 24vw);
+      pointer-events: none;
+    }
+
+    .chibi {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: end;
+      justify-content: end;
+      filter: drop-shadow(0 16px 22px rgba(120, 55, 85, .22));
+    }
+
+    .chibi.active {
+      display: flex;
+    }
+
+    .chibi-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: chibi-breathe 2.8s ease-in-out infinite;
+      transform-origin: 50% 88%;
+    }
+
+    .chibi-art {
+      position: relative;
+      z-index: 4;
+      width: auto;
+      height: 100%;
+      max-width: 78%;
+      object-fit: contain;
+      object-position: bottom center;
+      filter: drop-shadow(0 18px 20px rgba(178, 82, 118, .22));
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .chibi-shadow {
+      position: absolute;
+      right: 16%;
+      bottom: 4%;
+      width: 46%;
+      height: 10%;
+      border-radius: 50%;
+      background: rgba(139, 83, 111, .16);
+      animation: shadow-pulse 2.8s ease-in-out infinite;
+    }
+
+    .chibi-body {
+      position: absolute;
+      right: 27%;
+      bottom: 24%;
+      width: 25%;
+      height: 34%;
+      border: 3px solid rgba(42, 28, 40, .26);
+      border-radius: 32% 32% 24% 24%;
+      background: var(--chibi-main);
+      overflow: hidden;
+    }
+
+    .chibi-body::after {
+      content: "";
+      position: absolute;
+      left: 35%;
+      top: 0;
+      width: 30%;
+      height: 100%;
+      background: linear-gradient(180deg, #fff, #f8f4fb);
+      clip-path: polygon(0 0, 100% 0, 78% 100%, 20% 100%);
+    }
+
+    .chibi-body::before {
+      content: "";
+      position: absolute;
+      left: 45%;
+      top: 10%;
+      width: 10%;
+      height: 42%;
+      border-radius: 999px;
+      background: var(--chibi-tie);
+      transform: rotate(6deg);
+    }
+
+    .chibi-head {
+      position: absolute;
+      right: 16%;
+      bottom: 53%;
+      width: 42%;
+      aspect-ratio: 1;
+      border: 3px solid rgba(42, 28, 40, .22);
+      border-radius: 46% 46% 48% 48%;
+      background: #fff1f3;
+      animation: chibi-nod 3.2s ease-in-out infinite;
+      transform-origin: 50% 80%;
+    }
+
+    .chibi-hair {
+      position: absolute;
+      inset: -13% -8% auto -8%;
+      height: 58%;
+      border-radius: 52% 52% 24% 28%;
+      background: var(--chibi-hair);
+      box-shadow:
+        inset 12px 10px 0 rgba(255, 255, 255, .10),
+        inset -10px 14px 0 rgba(0, 0, 0, .08);
+    }
+
+    .chibi-hair::before,
+    .chibi-hair::after {
+      content: "";
+      position: absolute;
+      top: 40%;
+      width: 36%;
+      height: 72%;
+      border-radius: 0 0 80% 80%;
+      background: var(--chibi-hair);
+    }
+
+    .chibi-hair::before {
+      left: -3%;
+      transform: rotate(32deg);
+    }
+
+    .chibi-hair::after {
+      right: -2%;
+      transform: rotate(-28deg);
+    }
+
+    .chibi-bang {
+      position: absolute;
+      top: -3%;
+      left: 44%;
+      width: 25%;
+      height: 62%;
+      border-radius: 16% 74% 54% 52%;
+      background: var(--chibi-hair);
+      transform: rotate(10deg);
+      z-index: 3;
+      box-shadow: inset 8px 8px 0 rgba(255, 255, 255, .10);
+    }
+
+    .chibi-ahoge {
+      position: absolute;
+      left: 47%;
+      bottom: 90%;
+      width: 22%;
+      height: 28%;
+      border-top: 4px solid var(--chibi-hair);
+      border-radius: 80% 0 0 0;
+      transform: rotate(-18deg);
+      z-index: 2;
+    }
+
+    .chibi-eye {
+      position: absolute;
+      top: 55%;
+      width: 12%;
+      height: 15%;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle at 64% 30%, #fff 0 12%, transparent 13%),
+        radial-gradient(circle at 45% 55%, var(--chibi-eye) 0 38%, #241f34 39% 100%);
+      animation: chibi-blink 4.8s ease-in-out infinite;
+    }
+
+    .chibi-eye.left { left: 29%; }
+    .chibi-eye.right { right: 29%; }
+
+    .chibi-mouth {
+      position: absolute;
+      left: 46%;
+      top: 73%;
+      width: 10%;
+      height: 5%;
+      border-radius: 0 0 999px 999px;
+      border-bottom: 3px solid #d75b82;
+    }
+
+    .chibi-blush {
+      position: absolute;
+      top: 69%;
+      width: 15%;
+      height: 8%;
+      border-radius: 999px;
+      background: rgba(255, 146, 184, .42);
+    }
+
+    .chibi-blush.left { left: 18%; }
+    .chibi-blush.right { right: 18%; }
+
+    .chibi-arm {
+      position: absolute;
+      bottom: 40%;
+      width: 20%;
+      height: 7%;
+      border-radius: 999px;
+      background: var(--chibi-sleeve);
+      border: 3px solid rgba(42, 28, 40, .20);
+      transform-origin: 15% 50%;
+    }
+
+    .chibi-arm.left {
+      right: 48%;
+      transform: rotate(30deg);
+    }
+
+    .chibi-arm.right {
+      right: 14%;
+      transform-origin: 85% 50%;
+      animation: chibi-wave 1.8s ease-in-out infinite;
+    }
+
+    .chibi-leg {
+      position: absolute;
+      bottom: 8%;
+      width: 8%;
+      height: 22%;
+      border-radius: 40% 40% 999px 999px;
+      background: #2d3142;
+      border: 3px solid rgba(42, 28, 40, .22);
+    }
+
+    .chibi-leg.left {
+      right: 41%;
+      transform: rotate(3deg);
+    }
+
+    .chibi-leg.right {
+      right: 29%;
+      transform: rotate(-3deg);
+    }
+
+    .chibi-shoe {
+      position: absolute;
+      bottom: 4%;
+      width: 13%;
+      height: 7%;
+      border-radius: 999px 999px 45% 45%;
+      background: #fff;
+      border: 3px solid rgba(42, 28, 40, .24);
+    }
+
+    .chibi-shoe.left { right: 39%; }
+    .chibi-shoe.right { right: 25%; }
+
+    .chibi-bubble {
+      position: absolute;
+      right: 51%;
+      bottom: 62%;
+      z-index: 6;
+      max-width: 42%;
+      padding: 8px 11px;
+      border: 1px solid rgba(233, 83, 142, .24);
+      border-radius: 14px 14px 4px 14px;
+      background: rgba(255, 255, 255, .88);
+      color: #7d5267;
+      font-size: clamp(11px, 1.35vw, 14px);
+      font-weight: 800;
+      line-height: 1.35;
+      animation: bubble-float 2.6s ease-in-out infinite;
+    }
+
+    .chibi-bubble::after {
+      content: "";
+      position: absolute;
+      right: -7px;
+      bottom: 8px;
+      width: 12px;
+      height: 12px;
+      background: rgba(255, 255, 255, .88);
+      border-right: 1px solid rgba(233, 83, 142, .24);
+      border-bottom: 1px solid rgba(233, 83, 142, .24);
+      transform: rotate(-45deg);
+    }
+
+    .chibi-heart {
+      position: absolute;
+      right: 18%;
+      bottom: 77%;
+      width: 8%;
+      aspect-ratio: 1;
+      transform: rotate(45deg);
+      background: var(--chibi-accent);
+      animation: heart-pop 2.2s ease-in-out infinite;
+    }
+
+    .chibi-heart::before,
+    .chibi-heart::after {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: inherit;
+    }
+
+    .chibi-heart::before { left: -50%; }
+    .chibi-heart::after { top: -50%; }
+
+    .chibi.yellow {
+      --chibi-main: #ffe071;
+      --chibi-sleeve: #ffd84e;
+      --chibi-hair: #4b3a2d;
+      --chibi-tie: #f2a83b;
+      --chibi-eye: #996f2a;
+      --chibi-accent: #ff9f43;
+    }
+
+    .chibi.pink {
+      --chibi-main: #ffc6dc;
+      --chibi-sleeve: #ffaccb;
+      --chibi-hair: #6d5aa7;
+      --chibi-tie: #e9538e;
+      --chibi-eye: #9964bd;
+      --chibi-accent: #ff75ac;
+    }
+
+    .chibi.orange {
+      --chibi-main: #ff7c57;
+      --chibi-sleeve: #ff6847;
+      --chibi-hair: #6c3429;
+      --chibi-tie: #ffcf66;
+      --chibi-eye: #b8513b;
+      --chibi-accent: #ffcf66;
+    }
+
+    .chibi.navy {
+      --chibi-main: #233a78;
+      --chibi-sleeve: #233a78;
+      --chibi-hair: #1d2546;
+      --chibi-tie: #7eb8ff;
+      --chibi-eye: #4e83d7;
+      --chibi-accent: #90c7ff;
+    }
+
+    .chibi.navy .chibi-body,
+    .chibi.navy .chibi-leg {
+      border-color: rgba(255, 255, 255, .22);
+    }
+
+    .chibi.navy .chibi-mouth {
+      border-bottom-color: #8ec7ff;
+    }
+
+    .chibi.navy .chibi-bubble {
+      color: #34446e;
+    }
+
+    @keyframes chibi-breathe {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-2.5%) scale(1.018); }
+    }
+
+    @keyframes shadow-pulse {
+      0%, 100% { transform: scaleX(1); opacity: .16; }
+      50% { transform: scaleX(.9); opacity: .10; }
+    }
+
+    @keyframes chibi-nod {
+      0%, 100% { transform: rotate(0deg); }
+      45% { transform: rotate(-3deg); }
+      68% { transform: rotate(2deg); }
+    }
+
+    @keyframes chibi-wave {
+      0%, 100% { transform: rotate(18deg); }
+      50% { transform: rotate(54deg); }
+    }
+
+    @keyframes chibi-blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(.1); }
+    }
+
+    @keyframes bubble-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes heart-pop {
+      0%, 100% { transform: translateY(0) rotate(45deg) scale(.9); opacity: .74; }
+      50% { transform: translateY(-8px) rotate(45deg) scale(1.08); opacity: 1; }
+    }
+
+    @media (max-width: 1180px) {
+      .app {
+        grid-template-columns: var(--rail) minmax(0, 1fr);
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .community-grid,
+      .chat-layout,
+      .training-layout,
+      .deliverable-grid,
+      .studio-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+
+      .insight,
+      .preview-card {
+        position: static;
+      }
+
+      .phone {
+        min-height: 680px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      :root { --rail: 58px; }
+
+      .live2d-stage {
+        width: min(8.2cm, 58vw);
+        height: min(4.1cm, 32vw);
+        right: 8px;
+        bottom: 8px;
+      }
+
+      .rail {
+        padding: 12px 6px;
+      }
+
+      .rail-btn {
+        width: 42px;
+        height: 42px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px 16px;
+      }
+
+      .tabs {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      .workspace {
+        padding: 16px;
+      }
+
+      .composer-row,
+      .post-head,
+      .text-row,
+      .form-grid,
+      .score-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .post-head .avatar,
+      .composer-row .avatar {
+        display: none;
+      }
+
+      .message {
+        max-width: 92%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail" aria-label="主导航">
+      <div class="mark">M</div>
+      <button class="rail-btn active" data-view="community" title="糖分广场">◎</button>
+      <button class="rail-btn" data-view="chat" title="心动私聊">✦</button>
+      <button class="rail-btn" data-view="training" title="恋爱练习室">◇</button>
+      <button class="rail-btn" data-view="studio" title="捏个TA">＋</button>
+      <button class="rail-btn" data-view="deliverables" title="作业交付">文</button>
+      <div class="rail-spacer"></div>
+      <button class="rail-btn" id="resetBtn" title="重置演示">↺</button>
+    </aside>
+
+    <aside class="sidebar">
+      <div class="profile">
+        <div class="avatar">你</div>
+        <div>
+          <b>体验官</b>
+          <span>今日也在认真嗑糖</span>
+        </div>
+      </div>
+
+      <div class="side-title">
+        <h2>在线心动嘉宾</h2>
+        <span class="pill" id="onlineCount">3 个TA</span>
+      </div>
+      <div class="character-list" id="characterList"></div>
+
+      <div class="side-title">
+        <h2>今日可逛</h2>
+        <span class="pill">热乎的</span>
+      </div>
+      <div class="room-list" id="roomList"></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="viewTitle">今日糖分补给站</h1>
+          <p id="viewSub">刷刷树洞、嗑嗑互动，下一秒就能钻进角色私聊。</p>
+        </div>
+        <div class="tabs" aria-label="内容切换">
+          <button class="tab active" data-view="community">糖分广场</button>
+          <button class="tab" data-view="chat">心动私聊</button>
+          <button class="tab" data-view="training">恋爱练习室</button>
+          <button class="tab" data-view="studio">捏个TA</button>
+          <button class="tab" data-view="deliverables">作业交付</button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <section class="view active" id="communityView">
+          <div class="community-grid">
+            <div class="feed">
+              <div class="composer">
+                <div class="composer-row">
+                  <div class="avatar">你</div>
+                  <input id="postInput" maxlength="80" placeholder="发一条树洞动态，角色和路人会来回应">
+                  <button class="primary" id="publishBtn" type="button" onclick="event.preventDefault(); event.stopImmediatePropagation(); window.forcePublishPost && window.forcePublishPost();">发布树洞</button>
+                </div>
+                <p style="margin:8px 0 0;color:var(--muted);font-size:12px;">发布修复版已就绪：点按钮后会立刻出现在列表顶部。</p>
+                <p id="publishStatus" style="margin:4px 0 0;color:#d84b78;font-size:12px;"></p>
+              </div>
+              <div id="feed"></div>
+            </div>
+            <aside class="side-panel">
+              <div class="panel">
+                <h3>想逛哪一口糖</h3>
+                <div class="chips" id="topicChips"></div>
+              </div>
+              <div class="panel">
+                <h3>今日小剧场</h3>
+                <div class="daily">
+                  <div class="daily-item"><span class="daily-icon">早</span><div><b>早安没发？他在等</b><span>周鹤眠嘴硬但在线</span></div></div>
+                  <div class="daily-item"><span class="daily-icon">热</span><div><b>散步帖又甜上去了</b><span>围观群众：已嗑到</span></div></div>
+                  <div class="daily-item"><span class="daily-icon">练</span><div><b>今天练“不憋着说”</b><span>温柔但不退让</span></div></div>
+                </div>
+              </div>
+              <div class="panel">
+                <h3>灵感 buff</h3>
+                <div class="chips">
+                  <span class="chip active">星野式角色共创</span>
+                  <span class="chip active">恋与深空式陪伴触点</span>
+                  <span class="chip active">酒馆 Tipsy 式场景社区</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="chatView">
+          <div class="chat-layout">
+            <div class="phone">
+              <div class="phone-head">
+                <div class="mini-avatar" id="chatAvatar">周</div>
+                <div>
+                  <b id="chatName">周鹤眠</b>
+                  <span id="chatStatus">刚刚还在嘴硬</span>
+                </div>
+                <select id="chatModelSelect" class="model-select" aria-label="选择聊天模型">
+                  <option value="doubao">豆包</option>
+                  <option value="zhipu">智谱</option>
+                  <option value="deepseek">DeepSeek</option>
+                  <option value="auto">自动推荐</option>
+                </select>
+                <button class="ghost" id="eventBtn">事件</button>
+              </div>
+              <div class="chat-log" id="chatLog"></div>
+              <div class="input-area">
+                <div class="quick-row" id="quickReplies"></div>
+                <div class="text-row">
+                  <textarea id="chatInput" placeholder="输入消息"></textarea>
+                  <button class="primary" id="sendBtn">发送</button>
+                </div>
+              </div>
+            </div>
+            <aside class="insight">
+              <div class="panel">
+                <h3>关系状态</h3>
+                <div class="stat-grid">
+                  <div class="stat"><b id="affection">72</b><span>亲密度</span></div>
+                  <div class="stat"><b id="trust">68</b><span>信任度</span></div>
+                  <div class="stat"><b id="energy">81</b><span>回应温度</span></div>
+                  <div class="stat"><b id="novelty">57</b><span>新鲜感</span></div>
+                </div>
+              </div>
+              <div class="panel">
+                <h3>角色记忆</h3>
+                <div class="memory-list" id="memoryList"></div>
+              </div>
+              <div class="panel">
+                <h3>生成参数</h3>
+                <div class="chips">
+                  <span class="chip">temperature 0.78</span>
+                  <span class="chip">top_p 0.86</span>
+                  <span class="chip">多消息</span>
+                  <span class="chip">事件化输出</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="trainingView">
+          <div class="training-layout">
+            <aside class="panel">
+              <h3>练习场景</h3>
+              <div class="scenario-list" id="scenarioList"></div>
+            </aside>
+            <article class="coach-card">
+              <div class="coach-prompt" id="scenarioPrompt"></div>
+              <textarea id="trainingInput" placeholder="写下你准备回复的话"></textarea>
+              <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+                <button class="primary" id="coachBtn">获得反馈</button>
+                <button class="ghost" id="rewriteBtn">生成更柔软版本</button>
+              </div>
+              <div class="score-grid" id="scoreGrid"></div>
+              <div class="feedback hidden" id="feedback"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="studioView">
+          <div class="studio-layout">
+            <article class="panel">
+              <h3>角色工坊</h3>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="roleName">角色名</label>
+                  <input id="roleName" value="周鹤眠">
+                </div>
+                <div class="field">
+                  <label for="relationship">关系</label>
+                  <select id="relationship">
+                    <option>青梅竹马</option>
+                    <option>恋人</option>
+                    <option>暧昧期</option>
+                    <option>论坛网友</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="tone">语气</label>
+                  <select id="tone">
+                    <option>嘴硬傲娇</option>
+                    <option>温柔克制</option>
+                    <option>直球热烈</option>
+                    <option>冷淡但在意</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="world">场景</label>
+                  <select id="world">
+                    <option>校园日常</option>
+                    <option>深空任务后休整</option>
+                    <option>酒馆夜谈</option>
+                    <option>城市同居</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="roleSetting">角色设定</label>
+                  <textarea id="roleSetting">生日3月26日，身高185cm，是用户从小一起长大的青梅竹马。嘴硬傲娇，关心用户但通常不直说。</textarea>
+                </div>
+                <div class="field full">
+                  <label for="boundaries">互动边界</label>
+                  <textarea id="boundaries">避免控制、羞辱、威胁和过度依赖。冲突时优先表达感受、确认边界、给用户选择。</textarea>
+                </div>
+              </div>
+              <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+                <button class="primary" id="saveRoleBtn">保存角色</button>
+                <button class="soft" id="createChatBtn">打开聊天</button>
+              </div>
+            </article>
+            <aside class="panel preview-card">
+              <div class="preview-cover"></div>
+              <div class="preview-body">
+                <div class="preview-name">
+                  <div class="avatar" id="previewAvatar">周</div>
+                  <div>
+                    <h3 id="previewName" style="margin:0;">周鹤眠</h3>
+                    <span id="previewMeta" style="color:var(--muted);">青梅竹马 · 嘴硬傲娇</span>
+                  </div>
+                </div>
+                <p id="previewText">生日3月26日，身高185cm，是用户从小一起长大的青梅竹马。嘴硬傲娇，关心用户但通常不直说。</p>
+                <div class="chips" id="previewChips" style="margin-top:14px;"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="deliverablesView">
+          <div class="deliverable-grid">
+            <div class="deliverable-stack">
+              <article class="panel">
+                <h3>文档交付标准映射</h3>
+                <table class="deliverable-table">
+                  <thead>
+                    <tr><th>原文要求</th><th>产品原型中的对应实现</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>案例#1：类微信聊天功能效果</td><td>“聊天”板块支持角色切换、多条消息、快捷回复、事件按钮、关系记忆、亲密度/信任度等状态反馈。</td></tr>
+                    <tr><td>聊天基础功能：多条消息、时间、表情包、拍一拍、红包</td><td>发送消息后角色会拆成多条气泡，展示时间；“事件”按钮可触发表情包、拍一拍、红包、深空通讯、酒馆场景卡等事件。</td></tr>
+                    <tr><td>聊天风格：真人感、角色设定、主动展开、情绪价值</td><td>周鹤眠、沈星遥、Tipsy 调酒师各有不同语气、记忆和回复策略，模拟星野/恋与深空/Tipsy 类产品的陪伴触点。</td></tr>
+                    <tr><td>案例#2：论坛帖子和网友评论</td><td>“社区”板块支持发布动态、点赞、让当前角色回帖、从帖子一键进入角色聊天，模拟社区板块和关系剧情联动。</td></tr>
+                    <tr><td>论坛基础功能：固定 JSON、标题、正文、网友名、评论不少于 3 条</td><td>下方“论坛 JSON schema”和提示词 vF 明确固定字段；社区种子内容和发布逻辑展示帖子标题、正文、作者、评论。</td></tr>
+                    <tr><td>过程记录：问题、分析思路、解决方案</td><td>独立文件 production_report.html 已记录制作过程，并说明从报告页转为互动产品原型的原因和修正方式。</td></tr>
+                  </tbody>
+                </table>
+              </article>
+
+              <article class="panel">
+                <h3>案例#1 提示词 v1 / vF</h3>
+                <div class="prompt-block">
+                  <div class="prompt-head"><span>chat_prompt_v1</span><button class="ghost copy-delivery" data-copy="chatV1">复制</button></div>
+                  <pre id="chatV1">你将扮演{AI角色名：周鹤眠}，与{用户名：用户}进行微信聊天。
+
+角色设定：{角色设定：周鹤眠，生日3月26日，身高185cm，嘴硬傲娇，是用户的青梅竹马，两人从小一起长大。}
+当前时间：{当前时间：YYYY-MM-DD HH:mm:ss}
+聊天记录：{聊天记录：最近对话}
+用户消息：{用户最新消息：用户刚发送的内容}
+
+要求：回复像真人微信聊天；可以一次输出多条短消息；能使用[表情包：描述]；符合嘴硬傲娇和关心用户但不直说的性格。直接输出回复，不要解释。</pre>
+                </div>
+                <div class="prompt-block" style="margin-top:12px;">
+                  <div class="prompt-head"><span>chat_prompt_vF</span><button class="ghost copy-delivery" data-copy="chatVF">复制</button></div>
+                  <pre id="chatVF">你是{AI角色名：周鹤眠}，正在和{用户名：用户}进行微信私聊。你只能以周鹤眠身份说话，不能出现“作为AI”“我无法”等表达。
+
+【角色固定信息】
+{角色设定：周鹤眠，生日3月26日，身高185cm，嘴硬傲娇，是用户的青梅竹马。关心用户但通常用调侃、催促、假装随意来表达。}
+
+【输入变量】
+{当前时间：YYYY-MM-DD HH:mm:ss}
+{关系状态：青梅竹马/恋爱中/暧昧期}
+{关系数值：亲密度72，信任度68，回应温度81，新鲜感57}
+{角色记忆：记得你前几天感冒；会问你有没有吃饭；不喜欢把担心说太明白}
+{默认话题：我到家了；今天有点累；你是不是在担心我；刚看到一个很好笑的帖子}
+{当前页面状态：用户正在心动私聊小窗，输入框上方展示默认话题，右侧展示角色记忆与关系状态}
+{聊天记录：最近10-30轮}
+{用户最新消息：用户刚发送的内容}
+
+【回复要求】
+1. 输出3-7条消息，像真人连续发微信。
+2. 每条text不超过28个中文字符。
+3. 必须优先回应{用户最新消息：用户刚发送的内容}，不要只复述默认话题。
+4. 可参考{默认话题：...}主动延展，但不能生硬照抄。
+5. 必须利用至少1条{角色记忆：...}或{关系数值：...}体现“已经聊过一段时间”的熟悉感。
+6. 关系数值越高，回复可以越自然亲近；但仍保持周鹤眠嘴硬、不直白撒糖的表达方式。
+7. 至少1条体现当前时间、状态或聊天上下文。
+8. 可自然使用emoji、pat、red_packet事件。
+9. 语气嘴硬傲娇，有关心但不说教。
+
+【输出格式】
+仅输出JSON数组：
+[{"type":"text","content":"消息内容"},{"type":"emoji","content":"[表情包：画面描述]"},{"type":"pat","content":"[拍一拍] 周鹤眠拍了拍你说：内容"},{"type":"red_packet","content":"[红包] 标题"}]</pre>
+                </div>
+              </article>
+
+              <article class="panel">
+                <h3>案例#2 提示词 v1 / vF</h3>
+                <div class="prompt-block">
+                  <div class="prompt-head"><span>forum_prompt_v1</span><button class="ghost copy-delivery" data-copy="forumV1">复制</button></div>
+                  <pre id="forumV1">你将扮演{AI角色名：周鹤眠}，根据角色设定和聊天记录，生成一篇论坛帖子和不少于3条网友评论。
+
+角色设定：{角色设定：周鹤眠，嘴硬傲娇，是用户的青梅竹马/恋人。}
+聊天记录：{聊天记录：用户和周鹤眠最近的聊天内容}
+
+要求：帖子内容要和聊天记录有关；帖子符合周鹤眠性格；评论像真实网友，风格多样，可以有梗；输出固定JSON格式。</pre>
+                </div>
+                <div class="prompt-block" style="margin-top:12px;">
+                  <div class="prompt-head"><span>forum_prompt_vF</span><button class="ghost copy-delivery" data-copy="forumVF">复制</button></div>
+                  <pre id="forumVF">你是内容生成引擎，需要根据用户与AI角色的关系、角色设定和聊天记录，生成一篇由AI角色发表的论坛帖子，以及帖子下的网友评论。
+
+【输入变量】
+{AI角色名：周鹤眠}
+{用户名：用户}
+{当前日期时间：YYYY-MM-DD HH:mm:ss}
+{角色设定：周鹤眠，生日3月26日，身高185cm，嘴硬傲娇，是用户的青梅竹马/恋人。}
+{关系状态：恋爱中}
+{聊天记录：最近聊天内容}
+{论坛名称：校园论坛/情感论坛/酒馆 Tipsy/匿名树洞}
+
+【内容要求】
+帖子标题像真实论坛标题；正文必须关联聊天记录具体细节；评论不少于3条，昵称不同、语气不同；评论可吐槽、磕糖、玩梗，但不能过度夸张。
+
+【输出硬约束】
+只输出合法JSON对象，不输出Markdown代码块，不添加schema外字段。
+{
+  "post": {"title":"string","author":"string","publish_time":"YYYY-MM-DD HH:mm","content":"string"},
+  "comments": [{"username":"string","floor":1,"publish_time":"YYYY-MM-DD HH:mm","content":"string"}]
+}</pre>
+                </div>
+              </article>
+            </div>
+
+            <aside class="deliverable-stack">
+              <article class="panel">
+                <h3>评测方案</h3>
+                <ul class="standard-list">
+                  <li>任务完成度：聊天是否多消息、有时间、事件；帖子是否含标题、正文、评论。</li>
+                  <li>格式稳定性：聊天 JSON 数组与论坛 JSON 对象是否可解析。</li>
+                  <li>角色一致性：是否符合周鹤眠/深空角色/Tipsy 调酒师设定。</li>
+                  <li>真人感：是否像真实微信、真实论坛，而不是 AI 总结。</li>
+                  <li>情绪价值：是否主动承接情绪、推进关系、避免控制感。</li>
+                </ul>
+              </article>
+
+              <article class="panel">
+                <h3>模型预评估</h3>
+                <table class="deliverable-table">
+                  <thead><tr><th>模型</th><th>建议</th></tr></thead>
+                  <tbody>
+                    <tr><td>DeepSeek</td><td>指令遵循和结构化强，适合论坛 JSON 稳定输出。</td></tr>
+                    <tr><td>豆包</td><td>中文口语和网感自然，适合聊天与社区评论。</td></tr>
+                    <tr><td>智谱</td><td>综合稳定，适合作为低风险备选。</td></tr>
+                  </tbody>
+                </table>
+              </article>
+
+              <article class="panel">
+                <h3>真实聊天擂台</h3>
+                <div class="model-lab">
+                  <textarea id="modelArenaInput">我今天有点累，不想吃饭</textarea>
+                  <button class="primary" id="runModelArena">用真实私聊口径开测</button>
+                  <p style="margin:0;color:var(--muted);font-size:13px;">三家模型先按真实私聊生成，再比较速度、相关性、人设感、表情包和是否触发兜底。需先启动 <code>multi_model_proxy_server.js</code>。</p>
+                  <div id="modelArenaResults"></div>
+                </div>
+              </article>
+
+              <article class="panel">
+                <h3>论坛 JSON schema</h3>
+                <div class="prompt-block">
+                  <div class="prompt-head"><span>schema</span><button class="ghost copy-delivery" data-copy="schemaText">复制</button></div>
+                  <pre id="schemaText">{
+  "post": {
+    "title": "string",
+    "author": "string",
+    "publish_time": "YYYY-MM-DD HH:mm",
+    "content": "string"
+  },
+  "comments": [
+    {
+      "username": "string",
+      "floor": 1,
+      "publish_time": "YYYY-MM-DD HH:mm",
+      "content": "string"
+    }
+  ]
+}</pre>
+                </div>
+              </article>
+
+              <article class="panel">
+                <h3>说明</h3>
+                <p style="margin:0;color:var(--soft-ink);">当前 HTML 是可互动产品原型，同时内置文档要求的交付内容。模型评测结论为离线预评估，正式提交时可替换为三家模型 API 或官网体验中心的实测结果。</p>
+              </article>
+            </aside>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="live2d-stage" aria-hidden="true">
+    <div class="chibi yellow active" data-chibi="yellow">
+      <div class="chibi-card">
+        <span class="chibi-shadow"></span>
+        <span class="chibi-bubble">今天也甜度在线</span>
+        <img class="chibi-art" src="assets/chibi-yellow-cutout.png?v=5" alt="">
+      </div>
+    </div>
+    <div class="chibi pink" data-chibi="pink">
+      <div class="chibi-card">
+        <span class="chibi-shadow"></span>
+        <span class="chibi-bubble">他回你啦！</span>
+        <img class="chibi-art" src="assets/chibi-pink-cutout.png?v=5" alt="">
+      </div>
+    </div>
+    <div class="chibi orange" data-chibi="orange">
+      <div class="chibi-card">
+        <span class="chibi-shadow"></span>
+        <span class="chibi-bubble">这句可以发！</span>
+        <img class="chibi-art" src="assets/chibi-orange-cutout.png?v=5" alt="">
+      </div>
+    </div>
+    <div class="chibi navy" data-chibi="navy">
+      <div class="chibi-card">
+        <span class="chibi-shadow"></span>
+        <span class="chibi-bubble">专属人设装填中</span>
+        <img class="chibi-art" src="assets/chibi-navy-cutout.png?v=5" alt="">
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    window.forcePublishPost = function forcePublishPost() {
+      const input = document.getElementById("postInput");
+      const feed = document.getElementById("feed");
+      const status = document.getElementById("publishStatus");
+      const toast = document.getElementById("toast");
+      const say = (text) => {
+        if (status) status.textContent = text;
+        if (toast) {
+          toast.textContent = text;
+          toast.classList.add("show");
+          window.clearTimeout(window.forcePublishToastTimer);
+          window.forcePublishToastTimer = window.setTimeout(() => toast.classList.remove("show"), 1800);
+        }
+      };
+      const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char]));
+      if (!input || !feed) {
+        say("发布区还没加载好，请刷新页面");
+        return false;
+      }
+      const value = input.value.trim();
+      if (!value) {
+        say("先写一点内容再发布");
+        input.focus();
+        return false;
+      }
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const post = {
+        id: Date.now(),
+        topic: "关系求助",
+        author: "体验官",
+        avatar: "你",
+        time,
+        title: value.length > 28 ? value.slice(0, 28) + "..." : value,
+        body: value,
+        likes: 0,
+        comments: []
+      };
+      const html = `
+        <article class="post" data-post="${post.id}">
+          <div class="post-head">
+            <div class="avatar">${escapeHtml(post.avatar)}</div>
+            <div>
+              <b>${escapeHtml(post.author)}</b>
+              <span style="color:var(--muted);font-size:13px;">${escapeHtml(post.topic)} · ${escapeHtml(post.time)}</span>
+            </div>
+            <span class="pill">${post.comments.length} 回复</span>
+          </div>
+          <h2 class="post-title">${escapeHtml(post.title)}</h2>
+          <p class="post-body">${escapeHtml(post.body)}</p>
+          <div class="post-actions">
+            <button class="action like-btn" type="button">♡ <span>0</span></button>
+            <button class="action reply-btn" type="button">回帖</button>
+            <button class="action chat-from-post" type="button">找角色聊聊</button>
+          </div>
+          <div class="comments" data-force-comments="${post.id}">
+            <div class="comment pending">
+              <span class="mini-avatar">等</span>
+              <div><b>系统提示</b><p>树洞已发出，等路过的人慢慢回复。</p></div>
+            </div>
+          </div>
+        </article>
+      `;
+      feed.insertAdjacentHTML("afterbegin", html);
+      input.value = "";
+      try {
+        const raw = localStorage.getItem("maas_posts");
+        const posts = raw ? JSON.parse(raw) : [];
+        const safePosts = Array.isArray(posts) ? posts : [];
+        safePosts.unshift(post);
+        localStorage.setItem("maas_posts", JSON.stringify(safePosts));
+      } catch (error) {
+        localStorage.setItem("maas_posts", JSON.stringify([post]));
+      }
+      say("树洞已发布，已显示在列表顶部");
+      const makeContextReplies = (text) => {
+        const pick = (items) => items[Math.floor(Math.random() * items.length)];
+        const short = text.length > 18 ? text.slice(0, 18) + "..." : text;
+        if (/累|饭|饿|胃|外卖|吃|没胃口|不想吃/.test(text)) {
+          return [
+            ["周鹤眠", pick([
+              `你都说“${short}”了，还想硬撑？`,
+              "又不吃？行，你是真会让人操心。",
+              "先垫两口，别拿胃当情绪垃圾桶。"
+            ])],
+            ["路过的饭团", pick([
+              "低血糖真的会把委屈放大，先吃点热的。",
+              "不想吃正餐也行，粥、汤、牛奶先选一个。",
+              `楼主这句“${short}”听着就该先补能量。`
+            ])],
+            ["Tipsy 调酒师", pick([
+              "今晚这杯叫先别空腹硬撑。",
+              "情绪空腹会更烈，先垫底再处理心事。",
+              "吧台建议：热汤优先，嘴硬延后。"
+            ])]
+          ];
+        }
+        if (/到家|回家|晚归|路上|安全|下雨|冷|门|打车/.test(text)) {
+          return [
+            ["周鹤眠", pick([
+              "到家就吱声，别让我在这边瞎猜。",
+              `你说“${short}”，重点是先确认安全。`,
+              "门锁好，热水喝上，再讲后续。"
+            ])],
+            ["夜跑打卡人", pick([
+              "晚归报平安不是麻烦，是给在意你的人落地。",
+              "下雨天回家那段真的会让人悬着心。",
+              "先到安全地方，情绪可以晚点再复盘。"
+            ])],
+            ["沈星遥", pick([
+              "先把灯打开，确认自己已经回到安全处。",
+              "如果路上冷，先换衣服，再慢慢说。",
+              "我会更在意你有没有平安到达。"
+            ])]
+          ];
+        }
+        if (/吵|生气|冷战|道歉|和好|不回|秒回|已读|误会/.test(text)) {
+          return [
+            ["关系观察员", pick([
+              "可以先说影响，再说需求，别急着赢。",
+              "冷战最怕互相猜，先发一句能落地的。",
+              `“${short}”这类情况，重点是别把话越说越硬。`
+            ])],
+            ["Tipsy 调酒师", pick([
+              "这杯叫修复，不叫认输。",
+              "道歉不是低头，是把关系从刺里拿出来。",
+              "先别急着定输赢，今晚适合把话说软一点。"
+            ])],
+            ["周鹤眠", pick([
+              "别憋着，憋久了更麻烦。",
+              "想和好就说重点，别绕到两个人都累。",
+              "你要是真在意，就别只等对方猜。"
+            ])]
+          ];
+        }
+        if (/喜欢|心动|表白|暧昧|想他|想她|约|散步|见面/.test(text)) {
+          return [
+            ["嗑糖路人", pick([
+              `看到“${short}”我先浅嗑一口。`,
+              "这不是树洞，这是糖纸没藏好。",
+              "建议直球一点，但留个台阶，甜度刚好。"
+            ])],
+            ["周鹤眠", pick([
+              "想见就说，别在这儿绕八百圈。",
+              "你这点心思，藏得也不算成功。",
+              "约散步可以，别写得像申请书。"
+            ])],
+            ["Tipsy 调酒师", pick([
+              "这杯叫半糖直球，入口轻，后劲足。",
+              "暧昧最怕全靠猜，给对方一个能接住的句子。",
+              "今晚建议：真心少冰，表达加一点勇气。"
+            ])]
+          ];
+        }
+        return [
+          ["路过的糖分检测仪", pick([
+            `“${short}”这句有后续感，蹲一下。`,
+            "这树洞不是普通树洞，是剧情入口吧。",
+            "楼主先别删，感觉评论区会有懂的人。"
+          ])],
+          ["Tipsy 调酒师", pick([
+            "故事已经上桌，先别急着下结论。",
+            "这杯还没摇匀，等楼主补两句细节。",
+            "吧台先记下关键词，后劲应该不小。"
+          ])],
+          ["周鹤眠", pick([
+            "看见了。别急，慢慢说。",
+            "你先把重点讲完，我再笑你。",
+            "行，我在听，别说一半又跑。"
+          ])]
+        ];
+      };
+      const replyBank = makeContextReplies(value);
+      const llmReply = async (name, fallback) => {
+        try {
+          const remoteApiBase = window.MAAS_API_BASE || (location.hostname.endsWith("vercel.app") ? "" : "https://files-mentioned-by-the-user-maas.vercel.app");
+          const endpoint = window.MAAS_LLM_ENDPOINT || (location.protocol === "file:" ? "http://127.0.0.1:8787/doubao/chat" : `${remoteApiBase}/api/doubao/chat`);
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              task: "community_reply",
+              character: {
+                name,
+                relation: name === "周鹤眠" ? "青梅竹马" : "社区路人",
+                tone: name === "周鹤眠" ? "嘴硬傲娇" : "真实网友，有网感",
+                memories: ["要紧扣帖子正文", "不要复制模板", "不要秒变客服"]
+              },
+              post: {
+                title: post.title,
+                body: post.body,
+                topic: post.topic
+              },
+              requirement: `生成1条中文社区回复，发言者是${name}。必须紧扣帖子内容“${value}”，不要复读标题，不要模板化，不超过45字。`
+            })
+          });
+          const data = await response.json();
+          const text = data.reply || data.content || data.text;
+          if (data.ok && text) return String(text).trim().slice(0, 80);
+        } catch (error) {
+          console.warn("LLM community reply fallback.", error);
+        }
+        return fallback;
+      };
+      replyBank.forEach((reply, index) => {
+        window.setTimeout(() => {
+          const box = document.querySelector(`[data-force-comments="${post.id}"]`);
+          if (!box) return;
+          const pending = box.querySelector(".pending");
+          if (pending) pending.remove();
+          box.insertAdjacentHTML("beforeend", `
+            <div class="comment pending" data-reply-pending="${post.id}-${index}">
+              <span class="mini-avatar">${escapeHtml(reply[0].slice(0, 1))}</span>
+              <div><b>${escapeHtml(reply[0])}</b><p>正在组织语言...</p></div>
+            </div>
+          `);
+          say(`${reply[0]} 看到了，正在组织语言`);
+        }, 1200 + index * 2200 + Math.floor(Math.random() * 1200));
+        window.setTimeout(async () => {
+          const box = document.querySelector(`[data-force-comments="${post.id}"]`);
+          if (!box) return;
+          const text = await llmReply(reply[0], reply[1]);
+          const pending = box.querySelector(`[data-reply-pending="${post.id}-${index}"]`);
+          if (pending) pending.remove();
+          box.insertAdjacentHTML("beforeend", `
+            <div class="comment">
+              <span class="mini-avatar">${escapeHtml(reply[0].slice(0, 1))}</span>
+              <div><b>${escapeHtml(reply[0])}</b><p>${escapeHtml(text)}</p></div>
+            </div>
+          `);
+          try {
+            const raw = localStorage.getItem("maas_posts");
+            const posts = raw ? JSON.parse(raw) : [];
+            const target = Array.isArray(posts) ? posts.find((item) => item.id === post.id) : null;
+            if (target) {
+              target.comments = Array.isArray(target.comments) ? target.comments : [];
+              target.comments.push([reply[0], text]);
+              localStorage.setItem("maas_posts", JSON.stringify(posts));
+            }
+          } catch {}
+          say(`${reply[0]} 回复了你的树洞`);
+        }, 3600 + index * 3200 + Math.floor(Math.random() * 1800));
+      });
+      return false;
+    };
+  </script>
+
+  <script>
+    const characters = [
+      {
+        id: "zhou",
+        name: "周鹤眠",
+        avatar: "周",
+        image: "assets/avatar-zhou.svg",
+        status: "刚刚还在嘴硬",
+        relation: "青梅竹马",
+        tone: "嘴硬傲娇",
+        affection: 72,
+        trust: 68,
+        energy: 81,
+        novelty: 57,
+        memories: ["记得你前几天感冒", "会问你有没有吃饭", "不喜欢把担心说太明白"],
+        starters: ["我到家了", "今天有点累", "你是不是在担心我", "刚看到一个很好笑的帖子"],
+        replies: {
+          tired: ["又逞强。", "先坐下喝点水。", "我没担心，就是怕某人明天又说头疼。", "[表情包：小猫抱着水杯盯人]"],
+          home: ["到家就行。", "门反锁了吗？", "[表情包：黑脸小人点头装冷静]", "别看我，我只是顺手问一下。"],
+          care: ["谁担心你了。", "我只是怕你又把自己照顾得乱七八糟。", "算了，你要这么理解也行。", "[表情包：小狗扭头但耳朵竖着]"],
+          joke: ["发来看看。", "不好笑我就嘲笑你。", "好笑的话，也最多给你及格。", "[表情包：小猫抱臂挑眉]"]
+        }
+      },
+      {
+        id: "xiao",
+        name: "沈星遥",
+        avatar: "星",
+        image: "assets/avatar-xing.svg",
+        status: "在深空频道听歌",
+        relation: "任务搭档",
+        tone: "温柔克制",
+        affection: 66,
+        trust: 74,
+        energy: 70,
+        novelty: 62,
+        memories: ["会在任务结束后发晚安", "擅长把情绪说得很轻", "喜欢看城市夜景"],
+        starters: ["任务结束了吗", "今晚星星很多", "我想听你说话", "我今天做得好吗"],
+        replies: {
+          tired: ["辛苦了。", "现在可以把肩膀放下来一点。", "我在这里，不急着说完。", "[表情包：宇航小人递来热饮]"],
+          home: ["平安到家就好。", "窗边如果能看到月亮，替我看一眼。", "[表情包：小星星轻轻闪了一下]"],
+          care: ["嗯，我是在担心。", "不过我更希望你先照顾好自己。", "[表情包：月亮猫猫盖小毯子]"],
+          joke: ["听起来值得被收藏。", "说吧，我会认真笑的。", "[表情包：星星认真鼓掌]"]
+        }
+      },
+      {
+        id: "tipsy",
+        name: "Tipsy 调酒师",
+        avatar: "T",
+        image: "assets/avatar-tipsy.svg",
+        status: "擦着杯子等新故事",
+        relation: "酒馆同伴",
+        tone: "轻松会聊",
+        affection: 58,
+        trust: 63,
+        energy: 77,
+        novelty: 79,
+        memories: ["会把问题做成一杯酒", "擅长接住尴尬话题", "喜欢给关系困局起代号"],
+        starters: ["给我调杯今晚的心情", "我又把话说重了", "酒馆今天有什么故事", "帮我想个回复"],
+        replies: {
+          tired: ["那今晚先别硬撑。", "给你一杯无酒精的月光，醒着也能休息。", "[表情包：小酒杯盖上软软毯子]"],
+          home: ["好，旅人落座。", "外套挂旁边，故事可以慢慢讲。", "[表情包：吧台小人推来一杯热饮]"],
+          care: ["关心这东西，不必倒太满。", "半杯刚好，留一点给对方靠近。", "[表情包：举杯猫眨眼]"],
+          joke: ["这个故事可以上墙。", "我给它命名为：嘴硬的人先投降。", "[表情包：杯垫写着“已嗑到”]"]
+        }
+      }
+    ];
+
+    const rooms = [
+      { id: "campus", name: "校园树洞", meta: "暧昧、散步、晚归" },
+      { id: "deep", name: "深空通讯", meta: "任务、陪伴、现实时间" },
+      { id: "tavern", name: "酒馆 Tipsy", meta: "角色扮演、故事接龙" }
+    ];
+
+    const topics = ["全都想看", "聊天截图", "关系求助", "角色日常", "酒馆故事", "深空频道"];
+    const IS_LOCAL_FILE = location.protocol === "file:";
+    const REMOTE_API_BASE = window.MAAS_API_BASE || (location.hostname.endsWith("vercel.app") ? "" : "https://files-mentioned-by-the-user-maas.vercel.app");
+    const DOUBAO_ENDPOINT = window.MAAS_LLM_ENDPOINT || (IS_LOCAL_FILE ? "http://127.0.0.1:8787/doubao/chat" : `${REMOTE_API_BASE}/api/doubao/chat`);
+    const COMPARE_ENDPOINT = window.MAAS_COMPARE_ENDPOINT || (IS_LOCAL_FILE ? "http://127.0.0.1:8790/compare" : `${REMOTE_API_BASE}/api/compare`);
+
+    function avatarImg(char, className = "mini-avatar") {
+      return `<span class="${className}"><img src="${char.image || "assets/avatar-custom.svg"}" alt="${char.name}头像"></span>`;
+    }
+
+    const seedPosts = [
+      {
+        id: 1,
+        topic: "关系求助",
+        author: "夜跑打卡人",
+        avatar: "夜",
+        time: "18:11",
+        title: "他每次问我到家没，但又说自己不是担心",
+        body: "刚跑完五公里，看到消息的时候有点想笑。他明明连我有没有吃饭都要问，还非说只是顺手。",
+        likes: 42,
+        comments: [
+          ["晚风与星空", "这不是担心是什么，嘴硬可以申请非遗。"],
+          ["程哥的拨片", "建议回：那你顺手再哄我一下。"],
+          ["Tipsy 调酒师", "这杯叫“半糖嘴硬”，入口冷，后味甜。"]
+        ]
+      },
+      {
+        id: 2,
+        topic: "聊天截图",
+        author: "小A",
+        avatar: "A",
+        time: "20:03",
+        title: "他说“我又不会跑”，我突然不知道怎么回",
+        body: "前情是我吃饭慢，他催我先吃饭。语气很凶，但又很像在等我说完今天的事。",
+        likes: 31,
+        comments: [
+          ["沈星遥", "可以不用急着回，先把饭吃完。有人等你，是一件很安定的事。"],
+          ["周鹤眠", "谁等你了。吃完再说。"],
+          ["路过的糖分检测仪", "楼上本人出现，甜度超标。"]
+        ]
+      },
+      {
+        id: 3,
+        topic: "酒馆故事",
+        author: "吧台第七杯",
+        avatar: "酒",
+        time: "23:40",
+        title: "如果关系训练也能像游戏副本一样刷熟练度",
+        body: "想练习“怎么表达不舒服但不伤人”。现实里开口太难，沙盒里先试错会不会好一点。",
+        likes: 56,
+        comments: [
+          ["Tipsy 调酒师", "先练不升级冲突，再练不压住自己。今晚的副本名：温柔但不退让。"],
+          ["星河档案员", "这个功能应该有评分：清晰度、尊重感、边界感。"],
+          ["周鹤眠", "说重点就行。别憋着，憋久了更麻烦。"]
+        ]
+      }
+    ];
+
+    const scenarios = [
+      {
+        id: "boundary",
+        name: "边界表达",
+        meta: "不舒服但不攻击",
+        prompt: "对方连续追问你为什么没秒回，你觉得有压力。请回复一句既表达边界、又不把关系推远的话。",
+        better: "我不是不想回你，只是有时候需要先处理自己的事。你问我我会回应，但不要用追问的方式逼我，好吗？"
+      },
+      {
+        id: "repair",
+        name: "冲突修复",
+        meta: "刚说重话后的补救",
+        prompt: "你刚才把话说重了，对方沉默了。请写一条修复消息，承认影响，同时保留你的真实感受。",
+        better: "刚才那句我说重了，对不起。我的情绪是真的，但表达方式不该刺你。等你愿意的时候，我想重新说一次。"
+      },
+      {
+        id: "invite",
+        name: "主动邀约",
+        meta: "自然推进关系",
+        prompt: "你想约对方周末散步，但不想显得太用力。请写一条自然、有余地的邀约。",
+        better: "周末如果你不忙，要不要一起走一段？不用安排得很正式，就当我想见你一下。"
+      }
+    ];
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch (error) {
+        console.warn(`Bad localStorage value for ${key}, reset to fallback.`, error);
+        localStorage.removeItem(key);
+        return fallback;
+      }
+    }
+
+    const state = {
+      view: "community",
+      character: "zhou",
+      topic: "全都想看",
+      posts: loadJson("maas_posts", seedPosts),
+      messages: loadJson("maas_messages", {}),
+      typing: {},
+      llmOnline: null,
+      chatModel: localStorage.getItem("maas_chat_model") || "doubao",
+      scenario: "boundary"
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+    function normalizePost(post, index = 0) {
+      const safePost = post && typeof post === "object" ? post : {};
+      const body = String(safePost.body || safePost.content || safePost.title || "今天有点想发个树洞。");
+      const comments = Array.isArray(safePost.comments) ? safePost.comments : [];
+      return {
+        id: safePost.id || Date.now() + index,
+        topic: safePost.topic || "关系求助",
+        author: safePost.author || "体验官",
+        avatar: safePost.avatar || String(safePost.author || "你").slice(0, 1),
+        time: safePost.time || nowTime(),
+        title: safePost.title || (body.length > 28 ? body.slice(0, 28) + "..." : body),
+        body,
+        likes: Number.isFinite(Number(safePost.likes)) ? Number(safePost.likes) : 0,
+        comments: comments
+          .filter((comment) => Array.isArray(comment) && comment.length >= 2)
+          .map((comment) => [String(comment[0] || "路过的人"), String(comment[1] || "蹲一个后续"), comment[2], comment[3]])
+      };
+    }
+
+    function normalizePosts() {
+      state.posts = (Array.isArray(state.posts) ? state.posts : seedPosts).map(normalizePost);
+    }
+
+    function currentCharacter() {
+      return characters.find((item) => item.id === state.character) || characters[0];
+    }
+
+    function save() {
+      localStorage.setItem("maas_posts", JSON.stringify(state.posts));
+      localStorage.setItem("maas_messages", JSON.stringify(state.messages));
+    }
+
+    function toast(text) {
+      const el = $("#toast");
+      el.textContent = text;
+      el.classList.add("show");
+      window.clearTimeout(toast.timer);
+      toast.timer = window.setTimeout(() => el.classList.remove("show"), 1600);
+    }
+
+    function setView(view) {
+      state.view = view;
+      $$(".view").forEach((el) => el.classList.toggle("active", el.id === view + "View"));
+      $$("[data-view]").forEach((el) => el.classList.toggle("active", el.dataset.view === view));
+      const chibiMap = {
+        community: "yellow",
+        chat: "pink",
+        training: "orange",
+        studio: "navy",
+        deliverables: "yellow"
+      };
+      $$("[data-chibi]").forEach((el) => el.classList.toggle("active", el.dataset.chibi === chibiMap[view]));
+      const copy = {
+        community: ["今日糖分补给站", "刷刷树洞、嗑嗑互动，下一秒就能钻进角色私聊。"],
+        chat: ["心动私聊小窗", "他/她不是秒回工具人，是会记事、会嘴硬、会发小事件的陪伴搭子。"],
+        training: ["恋爱练习室开张", "那些现实里不敢发的话，先在这里低风险排练一下。"],
+        studio: ["捏个专属TA", "人设、语气、关系、边界都能调，主打一个我喜欢我做主。"],
+        deliverables: ["作业交付不掉线", "好玩归好玩，DOCX 里的提示词、评测、schema 也都安排上。"]
+      };
+      $("#viewTitle").textContent = copy[view][0];
+      $("#viewSub").textContent = copy[view][1];
+      if (view === "chat") renderChat();
+    }
+
+    function renderSidebar() {
+      $("#characterList").innerHTML = characters.map((char) => `
+        <button class="character-card ${char.id === state.character ? "active" : ""}" data-character="${char.id}">
+          <div class="char-top">
+            ${avatarImg(char)}
+            <span><b>${char.name}</b><span>${char.relation} · ${char.tone}</span></span>
+            <span class="pill">${char.affection}</span>
+          </div>
+          <div class="meter"><i style="width:${char.affection}%"></i></div>
+        </button>
+      `).join("");
+
+      $("#roomList").innerHTML = rooms.map((room) => `
+        <button class="room-card ${room.name.includes(state.topic) ? "active" : ""}" data-room="${room.id}">
+          <b>${room.name}</b>
+          <span>${room.meta}</span>
+        </button>
+      `).join("");
+
+      $$(".character-card").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.character = button.dataset.character;
+          renderAll();
+          setView("chat");
+        });
+      });
+
+      $$(".room-card").forEach((button) => {
+        button.addEventListener("click", () => {
+          const map = { campus: "关系求助", deep: "深空频道", tavern: "酒馆故事" };
+          state.topic = map[button.dataset.room] || "全都想看";
+          renderAll();
+          setView("community");
+        });
+      });
+    }
+
+    function renderTopics() {
+      $("#topicChips").innerHTML = topics.map((topic) => `
+        <button class="chip ${topic === state.topic ? "active" : ""}" data-topic="${topic}">${topic}</button>
+      `).join("");
+      $$("#topicChips .chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.topic = chip.dataset.topic;
+          renderCommunity();
+        });
+      });
+    }
+
+    function renderCommunity() {
+      normalizePosts();
+      renderTopics();
+      const list = state.topic === "全都想看" ? state.posts : state.posts.filter((post) => post.topic === state.topic);
+      $("#feed").innerHTML = list.map(postHtml).join("");
+
+      $$(".like-btn").forEach((button) => {
+        button.addEventListener("click", () => {
+          const post = state.posts.find((item) => item.id === Number(button.closest(".post").dataset.post));
+          if (!button.classList.contains("liked")) {
+            post.likes += 1;
+            button.classList.add("liked");
+            button.querySelector("span").textContent = post.likes;
+            save();
+          }
+        });
+      });
+
+      $$(".reply-btn").forEach((button) => {
+        button.addEventListener("click", () => {
+          const post = state.posts.find((item) => item.id === Number(button.closest(".post").dataset.post));
+          const char = currentCharacter();
+          const pendingId = `pending-${Date.now()}-${Math.random()}`;
+          post.comments.unshift([char.name, "正在输入中，像真的网友一样想一下再回...", "pending", pendingId]);
+          save();
+          renderCommunity();
+          const delay = randomDelay(1800, 6200);
+          toast(`${char.name} 看到了，正在组织语言`);
+          window.setTimeout(async () => {
+            const line = await generateCommunityComment(char, post);
+            replacePendingComment(post.id, pendingId, [char.name, line]);
+            toast(`${char.name} 回复了你的树洞`);
+          }, delay);
+        });
+      });
+
+      $$(".chat-from-post").forEach((button) => {
+        button.addEventListener("click", () => {
+          const post = state.posts.find((item) => item.id === Number(button.closest(".post").dataset.post));
+          ensureMessages();
+          state.messages[state.character].push({ who: "user", text: `我刚看到这个帖子：${post.title}`, time: nowTime() });
+          addAiReply(`帖子：${post.body}`);
+          save();
+          setView("chat");
+        });
+      });
+    }
+
+    function randomDelay(min, max) {
+      return Math.floor(min + Math.random() * (max - min));
+    }
+
+    function analyzePost(text) {
+      const groups = [
+        { key: "吃饭", words: ["吃饭", "饭", "饿", "外卖", "宵夜", "胃"] },
+        { key: "到家", words: ["到家", "回家", "晚归", "门", "安全", "路上"] },
+        { key: "生病", words: ["感冒", "发烧", "头疼", "难受", "不舒服", "药"] },
+        { key: "秒回", words: ["秒回", "不回", "已读", "消息", "冷淡", "失联"] },
+        { key: "吵架", words: ["吵架", "生气", "道歉", "说重", "冷战", "委屈"] },
+        { key: "邀约", words: ["散步", "见面", "周末", "约", "电影", "一起"] },
+        { key: "表白", words: ["喜欢", "心动", "告白", "暧昧", "恋爱", "在意"] },
+        { key: "训练", words: ["训练", "练习", "边界", "表达", "修复", "沟通"] }
+      ];
+      const matched = groups.filter((group) => group.words.some((word) => text.includes(word))).map((group) => group.key);
+      return matched.length ? matched : ["日常"];
+    }
+
+    function pick(list) {
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderMessageContent(text) {
+      const content = String(text || "");
+      const sticker = content.match(/^\[表情包[：:]\s*(.+?)\]$/);
+      if (sticker) {
+        return `<div class="sticker-bubble"><div class="sticker-face"></div><div class="sticker-label">${escapeHtml(sticker[1])}</div></div>`;
+      }
+      return `<div class="bubble">${escapeHtml(content)}</div>`;
+    }
+
+    function localCommunityComment(char, post) {
+      const text = `${post.title}。${post.body}`;
+      const tags = analyzePost(text);
+      const main = tags[0];
+      const lines = {
+        zhou: {
+          "吃饭": ["饭都没好好吃还发树洞？先吃，吃完再慢慢想。", "这题不用分析，先把自己喂饱。别问我怎么知道。"],
+          "到家": ["问到家不是管你，是确认你安全。很难懂吗。", "晚归这事别嘴硬，能报个平安就报。"],
+          "生病": ["不舒服就别硬撑，药和水先安排上。其他的之后再说。", "又想靠意志力扛过去？你可真行。先休息。"],
+          "秒回": ["不是所有没秒回都是冷淡，但一直追问确实会让人想躲。", "想要回应可以说，别用查岗的语气。"],
+          "吵架": ["说重了就补一句，不丢人。憋着才麻烦。", "先把刺收一收，再把真正想说的那句说出来。"],
+          "邀约": ["想见就约，别绕十八个弯。给对方留个台阶就行。", "周末散步这种邀请挺好，轻一点，别搞得像面试。"],
+          "表白": ["喜欢就会露馅，嘴硬也没用。", "如果是心动，那就别只在帖子里试探。"],
+          "训练": ["练表达挺有用，至少比临场乱说强。", "先练一句不攻击人的真话，这就够用了。"],
+          "日常": ["有话就说，别把小事憋成连续剧。", "这帖子看着像小事，其实是在等一个人接住你。"]
+        },
+        xiao: {
+          "吃饭": ["先照顾身体，再处理情绪。很多不安会在吃饱后变轻一点。", "如果有人提醒你吃饭，那里面大概率藏着很笨拙的关心。"],
+          "到家": ["一句到家了吗，有时候是在确认世界有没有把你安全送回去。", "报平安不一定是被管束，也可能是让彼此都安心。"],
+          "生病": ["身体已经在提醒你慢下来。别急着回复所有人，先回复自己。", "这时候温柔一点对待自己，比解释更重要。"],
+          "秒回": ["关系里需要回应，也需要呼吸。把节奏说清楚会比互相猜好很多。", "没秒回不等于不在意，追得太紧也不等于更爱。"],
+          "吵架": ["修复不是立刻把事情抹平，而是愿意重新好好说一遍。", "可以先承认刚才伤到了对方，再表达你的真实感受。"],
+          "邀约": ["轻轻地邀请就好，像把一盏灯留在路口。", "给对方选择空间，邀约会显得更舒服。"],
+          "表白": ["喜欢不一定要很大声，但要足够真。", "如果这份心动让你变柔软，它已经很珍贵了。"],
+          "训练": ["关系表达可以练习。不是为了赢，是为了更清楚地靠近。", "先学会不委屈自己，再学会不刺伤对方。"],
+          "日常": ["我读到的不是事件，是你想被理解的那一小块心情。", "这条树洞很轻，但里面有一点很认真。"]
+        },
+        tipsy: {
+          "吃饭": ["这杯叫“空腹别谈恋爱”。先垫点东西，情绪才不容易上头。", "吧台建议：饭没吃完前，所有关系难题都先降半级。"],
+          "到家": ["这杯叫“平安回执”。不甜不腻，但喝完心会落地。", "问到家像一颗小冰块，表面冷，化开是甜的。"],
+          "生病": ["今晚不调烈酒，给你一杯热蜂蜜。关系问题明天再审。", "病号先下线休息，恋爱副本不会因为你睡一觉就塌。"],
+          "秒回": ["秒回焦虑像气泡酒，刚开很冲，放一会儿就知道味道了。", "可以要回应，但别把对方按在读秒器上。"],
+          "吵架": ["这杯叫“重说一遍”。第一口道歉，第二口讲真话。", "冲突修复的秘诀：少一点审判，多一点翻译。"],
+          "邀约": ["邀约像递酒单，别逼人点单，推荐一下就好。", "“要不要一起走走”这句很好，轻，但有钩子。"],
+          "表白": ["今日特调：心动不藏。建议小口直球。", "你这不是树洞，是把喜欢装进杯垫底下了。"],
+          "训练": ["欢迎来到关系副本，今日目标：温柔但不退让。", "先把台词练顺，再把真心端稳。"],
+          "日常": ["这杯故事有回甘，建议等楼主后续。", "不像求助，更像在等一个会接梗的人出现。"]
+        }
+      };
+      const bank = lines[char.id] || lines.tipsy;
+      return pick(bank[main] || bank["日常"]);
+    }
+
+    async function callDoubao(payload) {
+      const response = await fetch(DOUBAO_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) throw new Error(`Doubao proxy error: ${response.status}`);
+      const data = await response.json();
+      if (!data.ok) throw new Error(data.error || "Doubao proxy returned an error.");
+      return data;
+    }
+
+    async function callSelectedChatModel(payload) {
+      const provider = state.chatModel === "auto" ? "doubao" : state.chatModel;
+      if (provider === "doubao") {
+        const data = await callDoubao(payload);
+        return { provider, label: "豆包", messages: data.messages, reply: data.reply };
+      }
+      const response = await fetch(COMPARE_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...payload,
+          providers: [provider]
+        })
+      });
+      if (!response.ok) throw new Error(`Multi-model proxy error: ${response.status}`);
+      const data = await response.json();
+      if (!data.ok) throw new Error(data.error || "Multi-model proxy returned an error.");
+      const result = (data.results || [])[0];
+      if (!result || !result.ok) throw new Error(result?.error || `${provider} 未接通`);
+      return { provider, label: result.label, messages: result.messages };
+    }
+
+    function currentModelLabel() {
+      return {
+        doubao: "豆包",
+        zhipu: "智谱",
+        deepseek: "DeepSeek",
+        auto: "自动推荐"
+      }[state.chatModel] || "豆包";
+    }
+
+    function renderArenaResults(results) {
+      const box = $("#modelArenaResults");
+      if (!box) return;
+      box.innerHTML = results.map((item) => {
+        if (!item.ok) {
+          return `<div class="model-result error"><div class="model-head"><b>${escapeHtml(item.label || item.provider)}</b><span>未接通</span></div><p style="margin:0;">${escapeHtml(item.error || "请求失败")}</p></div>`;
+        }
+        const scores = item.scores || {};
+        return `<div class="model-result">
+          <div class="model-head">
+            <b>${escapeHtml(item.label)} · ${escapeHtml(item.model || "")}</b>
+            <span class="pill">${item.latency_ms} ms</span>
+          </div>
+          <div class="model-messages">${(item.messages || []).map((msg) => `<span class="mini-bubble">${escapeHtml(msg)}</span>`).join("")}</div>
+          <div class="score-row">
+            <span class="score-pill"><b>${scores.persona_fit || "-"}</b>人设感</span>
+            <span class="score-pill"><b>${scores.relevance || "-"}</b>接话准度</span>
+            <span class="score-pill"><b>${scores.fun || "-"}</b>网感/趣味</span>
+            <span class="score-pill"><b>${scores.sticker_render || "-"}</b>表情包</span>
+            <span class="score-pill"><b>${item.latency_ms}</b>响应速度(ms)</span>
+          </div>
+          <p style="margin:0;color:var(--muted);font-size:13px;">${escapeHtml(scores.notes || "")}</p>
+          ${item.repaired && item.raw ? `<p style="margin:6px 0 0;color:var(--muted);font-size:12px;">原始回复：${escapeHtml(item.raw).slice(0, 120)}</p>` : ""}
+        </div>`;
+      }).join("");
+    }
+
+    async function runModelArena() {
+      const input = $("#modelArenaInput");
+      const box = $("#modelArenaResults");
+      if (!input || !box) return;
+      const text = input.value.trim();
+      if (!text) {
+        toast("先写一句测试输入");
+        return;
+      }
+      box.innerHTML = `<div class="model-result"><b>真实聊天擂台开跑中...</b><p style="margin:0;color:var(--muted);">同一条输入会先按用户端私聊口径请求豆包、智谱、DeepSeek，再做本地体验评分。</p></div>`;
+      try {
+        const char = currentCharacter();
+        const response = await fetch(COMPARE_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            task: "role_chat",
+            mode: "chat",
+            providers: ["doubao", "zhipu", "deepseek"],
+            character: {
+              name: char.name,
+              relation: char.relation,
+              tone: char.tone,
+              memories: char.memories,
+              starters: char.starters,
+              stats: {
+                affection: char.affection,
+                trust: char.trust,
+                energy: char.energy,
+                novelty: char.novelty
+              }
+            },
+            text,
+            messages: []
+          })
+        });
+        const data = await response.json();
+        if (!data.ok) throw new Error(data.error || "模型擂台请求失败");
+        renderArenaResults(data.results || []);
+      } catch (error) {
+        box.innerHTML = `<div class="model-result error"><b>模型擂台未接通</b><p style="margin:0;">${escapeHtml(error.message)}</p></div>`;
+      }
+    }
+
+    async function generateCommunityComment(char, post) {
+      if (DOUBAO_ENDPOINT) {
+        try {
+          const data = await callDoubao({
+            task: "community_reply",
+            character: {
+              name: char.name,
+              relation: char.relation,
+              tone: char.tone,
+              memories: char.memories,
+              starters: char.starters,
+              stats: {
+                affection: char.affection,
+                trust: char.trust,
+                energy: char.energy,
+                novelty: char.novelty
+              }
+            },
+            post: {
+              title: post.title,
+              body: post.body,
+              topic: post.topic
+            },
+            requirement: "生成1条中文社区回复，必须紧扣帖子内容，像真实网友或角色本人，不要重复模板，不超过45字。"
+          });
+          const text = data.reply || data.content || data.text;
+          if (text) return String(text).trim().slice(0, 80);
+        } catch (error) {
+          console.warn("Doubao unavailable, fallback to local generator.", error);
+        }
+      }
+      return localCommunityComment(char, post);
+    }
+
+    function replacePendingComment(postId, pendingId, comment) {
+      const post = state.posts.find((item) => item.id === postId);
+      if (!post) return;
+      const index = post.comments.findIndex((item) => item[3] === pendingId);
+      if (index >= 0) post.comments.splice(index, 1, comment);
+      else post.comments.unshift(comment);
+      save();
+      renderCommunity();
+    }
+
+    function postHtml(post) {
+      return `
+        <article class="post" data-post="${post.id}">
+          <div class="post-head">
+            <div class="avatar">${post.avatar}</div>
+            <div>
+              <b>${post.author}</b>
+              <span style="color:var(--muted);font-size:13px;">${post.topic} · ${post.time}</span>
+            </div>
+            <span class="pill">${post.comments.length} 回复</span>
+          </div>
+          <h2 class="post-title">${post.title}</h2>
+          <p class="post-body">${post.body}</p>
+          <div class="post-actions">
+            <button class="action like-btn">♡ <span>${post.likes}</span></button>
+            <button class="action reply-btn">回帖</button>
+            <button class="action chat-from-post">找角色聊聊</button>
+          </div>
+          <div class="comments">
+            ${post.comments.map((comment) => `
+              <div class="comment ${comment[2] === "pending" ? "pending" : ""}">
+                <span class="mini-avatar">${comment[0].slice(0, 1)}</span>
+                <div><b>${comment[0]}</b><p>${comment[1]}</p></div>
+              </div>
+            `).join("")}
+          </div>
+        </article>
+      `;
+    }
+
+    function prependPostImmediately(post) {
+      const feed = $("#feed");
+      if (!feed) return;
+      feed.insertAdjacentHTML("afterbegin", postHtml(post));
+    }
+
+    function scheduleCommunityReplies(post, options = {}) {
+      const responders = options.responders || [
+        characters.find((item) => item.id === "tipsy"),
+        characters.find((item) => item.id === "xiao"),
+        characters.find((item) => item.id === "zhou")
+      ].filter(Boolean);
+      responders.forEach((char, index) => {
+        const pendingId = `pending-${post.id}-${char.id}-${Date.now()}-${index}`;
+        const waitText = index === 0 ? "刷到了，正在输入..." : "路过群众正在组织语言...";
+        const delay = (options.baseDelay || 2400) + index * randomDelay(2600, 5200) + randomDelay(0, 1800);
+        window.setTimeout(() => {
+          const latest = state.posts.find((item) => item.id === post.id);
+          if (!latest) return;
+          latest.comments.unshift([char.name, waitText, "pending", pendingId]);
+          save();
+          renderCommunity();
+        }, Math.max(700, Math.floor(delay * 0.45)));
+        window.setTimeout(async () => {
+          const line = await generateCommunityComment(char, post);
+          replacePendingComment(post.id, pendingId, [char.name, line]);
+          toast(`${char.name} 回复了你的树洞`);
+        }, delay);
+      });
+    }
+
+    function publishPost() {
+      try {
+        const input = $("#postInput");
+        if (!input) {
+          toast("发布框还没准备好，刷新一下页面");
+          return;
+        }
+        const value = input.value.trim();
+        if (!value) {
+          toast("先写一点内容");
+          return;
+        }
+        const char = currentCharacter();
+        normalizePosts();
+        const post = normalizePost({
+          id: Date.now(),
+          topic: "关系求助",
+          author: "体验官",
+          avatar: "你",
+          time: nowTime(),
+          title: value.length > 28 ? value.slice(0, 28) + "..." : value,
+          body: value,
+          likes: 0,
+          comments: []
+        });
+        state.posts.unshift(post);
+        input.value = "";
+        state.topic = "全都想看";
+        prependPostImmediately(post);
+        toast("树洞已发布");
+        save();
+        renderCommunity();
+        scheduleCommunityReplies(post, { baseDelay: 1800 });
+        save();
+        renderCommunity();
+        toast("树洞发出去了，等一等会有人来回");
+      } catch (error) {
+        console.error("publishPost failed", error);
+        toast("发布失败，已自动修复缓存，请再点一次");
+        localStorage.removeItem("maas_posts");
+        state.posts = seedPosts.map(normalizePost);
+        save();
+        renderCommunity();
+      }
+    }
+    window.publishPost = publishPost;
+
+    function ensureMessages() {
+      if (!state.messages[state.character]) {
+        const char = currentCharacter();
+        state.messages[state.character] = [
+          { who: "time", text: "今天 " + nowTime() },
+          { who: "ai", text: greet(char), time: nowTime() }
+        ];
+      }
+    }
+
+    function greet(char) {
+      if (char.id === "zhou") return "人呢？到家了就吱一声。";
+      if (char.id === "xiao") return "我刚结束通讯检查。现在可以陪你说一会儿。";
+      return "欢迎回来。今晚想把哪段关系故事放到吧台上？";
+    }
+
+    function renderChat() {
+      const char = currentCharacter();
+      ensureMessages();
+      $("#chatAvatar").innerHTML = `<img src="${char.image || "assets/avatar-custom.svg"}" alt="${char.name}头像">`;
+      $("#chatName").textContent = char.name;
+      const modelName = currentModelLabel();
+      const llmTag = state.llmOnline === true ? ` · ${modelName}在线` : state.llmOnline === false ? ` · ${modelName}未连接` : ` · ${modelName}`;
+      $("#chatStatus").textContent = state.typing[state.character] ? `${char.name} 正在输入...` : `${char.status}${llmTag}`;
+      const modelSelect = $("#chatModelSelect");
+      if (modelSelect) modelSelect.value = state.chatModel;
+      $("#affection").textContent = char.affection;
+      $("#trust").textContent = char.trust;
+      $("#energy").textContent = char.energy;
+      $("#novelty").textContent = char.novelty;
+      $("#memoryList").innerHTML = char.memories.map((item) => `<div class="memory">${item}</div>`).join("");
+      $("#quickReplies").innerHTML = char.starters.map((item) => `<button class="quick">${item}</button>`).join("");
+      $("#chatLog").innerHTML = state.messages[state.character].map((msg) => {
+        if (msg.who === "time") return `<span class="time">${msg.text}</span>`;
+        return `<div class="message ${msg.who}">${renderMessageContent(msg.text)}<small>${msg.time || ""}</small></div>`;
+      }).join("");
+      $("#chatLog").scrollTop = $("#chatLog").scrollHeight;
+      $$(".quick").forEach((button) => {
+        button.addEventListener("click", () => {
+          $("#chatInput").value = button.textContent;
+          sendMessage();
+        });
+      });
+    }
+
+    function sendMessage() {
+      const input = $("#chatInput");
+      const text = input.value.trim();
+      if (!text) {
+        toast("先输入一句话");
+        return;
+      }
+      ensureMessages();
+      state.messages[state.character].push({ who: "user", text, time: nowTime() });
+      input.value = "";
+      addAiReply(text);
+      save();
+      renderChat();
+    }
+
+    function localChatReply(char, text) {
+      const key = text.includes("累") || text.includes("难受") ? "tired"
+        : text.includes("到家") || text.includes("回家") ? "home"
+        : text.includes("担心") || text.includes("关心") ? "care"
+        : "joke";
+      const base = char.replies[key] || char.replies.joke;
+      const contextTail = text.length > 18 ? text.slice(0, 18) : text;
+      const openers = {
+        zhou: [`你刚说“${contextTail}”是吧。`, "行，我听见了。", "别急，先说重点。"],
+        xiao: [`我看到你说“${contextTail}”。`, "嗯，我在听。", "这句我会认真接住。"],
+        tipsy: [`这杯故事的关键词是“${contextTail}”。`, "好，吧台收到。", "这题有点回甘。"],
+        custom: [`你说的“${contextTail}”，我记下了。`, "我先接住这句。", "我们慢慢说。"]
+      };
+      const selected = [...base].sort(() => Math.random() - .5).slice(0, Math.min(3, base.length));
+      return [pick(openers[char.id] || openers.custom), ...selected];
+    }
+
+    async function generateChatMessages(char, text) {
+      try {
+        const recent = (state.messages[state.character] || []).slice(-12).map((item) => ({
+          role: item.who,
+          content: item.text
+        }));
+        const data = await callSelectedChatModel({
+          task: "role_chat",
+          mode: "chat",
+          character: {
+            name: char.name,
+            relation: char.relation,
+            tone: char.tone,
+            memories: char.memories,
+            starters: char.starters,
+            stats: {
+              affection: char.affection,
+              trust: char.trust,
+              energy: char.energy,
+              novelty: char.novelty
+            }
+          },
+          text,
+          messages: recent
+        });
+        state.llmOnline = true;
+        if (Array.isArray(data.messages) && data.messages.length) return { source: data.provider || state.chatModel, label: data.label || currentModelLabel(), messages: data.messages.slice(0, 5) };
+        if (data.reply) return { source: data.provider || state.chatModel, label: data.label || currentModelLabel(), messages: [data.reply] };
+      } catch (error) {
+        state.llmOnline = false;
+        console.warn("Selected chat model unavailable, fallback to local generator.", error);
+      }
+      return { source: "local", messages: localChatReply(char, text) };
+    }
+
+    async function addAiReply(text) {
+      const char = currentCharacter();
+      state.typing[state.character] = true;
+      renderChat();
+      const result = await generateChatMessages(char, text);
+      const replies = result.messages;
+      const list = state.messages[state.character] || [];
+      replies.forEach((line, idx) => {
+        list.push({ who: "ai", text: line, time: idx === replies.length - 1 ? nowTime() : "" });
+      });
+      state.typing[state.character] = false;
+      save();
+      renderChat();
+      if (result.source !== "local") {
+        toast(`${result.label || currentModelLabel()}已生成这次回复`);
+      } else {
+        toast(`${currentModelLabel()}未连接，当前是本地临时回复`);
+      }
+    }
+
+    function pushEvent() {
+      ensureMessages();
+      const char = currentCharacter();
+      const events = char.id === "tipsy"
+        ? ["[酒馆事件] 调酒师把一张写着“先听，再答”的杯垫推给你。", "[场景卡] 雨夜吧台：适合练习坦白。"]
+        : char.id === "xiao"
+          ? ["[通讯事件] 对方发来一段 8 秒语音：别怕，我在。", "[深空日程] 22:30 一起看城市灯光。"]
+          : ["[拍一拍] 周鹤眠拍了拍你说：快回神。", "[红包] 标题：好好吃饭，别问。"];
+      state.messages[state.character].push({ who: "ai", text: events[Math.floor(Math.random() * events.length)], time: nowTime() });
+      save();
+      renderChat();
+    }
+
+    function renderTraining() {
+      $("#scenarioList").innerHTML = scenarios.map((item) => `
+        <button class="scenario ${item.id === state.scenario ? "active" : ""}" data-scenario="${item.id}">
+          <b>${item.name}</b>
+          <span>${item.meta}</span>
+        </button>
+      `).join("");
+      const current = scenarios.find((item) => item.id === state.scenario);
+      $("#scenarioPrompt").textContent = current.prompt;
+      $$(".scenario").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.scenario = button.dataset.scenario;
+          $("#trainingInput").value = "";
+          $("#feedback").classList.add("hidden");
+          renderTraining();
+        });
+      });
+    }
+
+    function coach() {
+      const text = $("#trainingInput").value.trim();
+      if (!text) {
+        toast("先写一条回复");
+        return;
+      }
+      const lengthScore = text.length > 18 && text.length < 90 ? 82 : 68;
+      const boundaryScore = /不要|希望|需要|可以|好吗|愿意/.test(text) ? 86 : 62;
+      const respectScore = /对不起|谢谢|我理解|不是不|等你/.test(text) ? 84 : 70;
+      const warmthScore = /想|在意|一起|愿意|慢慢/.test(text) ? 80 : 66;
+      const scores = [
+        ["清晰度", lengthScore],
+        ["边界感", boundaryScore],
+        ["尊重感", respectScore],
+        ["温度", warmthScore]
+      ];
+      $("#scoreGrid").innerHTML = scores.map(([name, score]) => `<div class="score-card"><b>${score}</b><span>${name}</span></div>`).join("");
+      const advice = [];
+      if (boundaryScore < 75) advice.push("把自己的边界说具体一点，例如“我需要先处理自己的事”。");
+      if (respectScore < 75) advice.push("加一句承认对方感受的话，冲突会更容易落地。");
+      if (warmthScore < 75) advice.push("可以补一点关系意愿，让表达不像单纯拒绝。");
+      if (!advice.length) advice.push("这条回复已经比较稳：有边界，也保留了靠近的空间。");
+      $("#feedback").innerHTML = `<b>反馈</b><p>${advice.join(" ")}</p>`;
+      $("#feedback").classList.remove("hidden");
+    }
+
+    function rewriteTraining() {
+      const current = scenarios.find((item) => item.id === state.scenario);
+      $("#trainingInput").value = current.better;
+      coach();
+    }
+
+    function renderStudio() {
+      const fields = ["roleName", "relationship", "tone", "world", "roleSetting", "boundaries"];
+      const update = () => {
+        const name = $("#roleName").value || "未命名角色";
+      $("#previewAvatar").innerHTML = `<img src="assets/avatar-custom.svg" alt="${name}头像">`;
+        $("#previewName").textContent = name;
+        $("#previewMeta").textContent = `${$("#relationship").value} · ${$("#tone").value}`;
+        $("#previewText").textContent = $("#roleSetting").value;
+        $("#previewChips").innerHTML = [$("#world").value, "关系记忆", "安全边界", "多消息输出"].map((item) => `<span class="chip active">${item}</span>`).join("");
+      };
+      fields.forEach((id) => $("#" + id).addEventListener("input", update));
+      update();
+    }
+
+    function saveRole() {
+      const name = $("#roleName").value.trim() || "未命名角色";
+      const existing = characters.find((item) => item.id === "custom");
+      const role = {
+        id: "custom",
+        name,
+        avatar: name.slice(0, 1),
+        image: "assets/avatar-custom.svg",
+        status: `${$("#world").value}中`,
+        relation: $("#relationship").value,
+        tone: $("#tone").value,
+        affection: 61,
+        trust: 60,
+        energy: 72,
+        novelty: 85,
+        memories: [$("#roleSetting").value.slice(0, 38), $("#boundaries").value.slice(0, 38), "由角色工坊生成"],
+        starters: ["你现在在做什么", "我想听你说一句话", "帮我练一次关系表达"],
+        replies: {
+          tired: ["我听见了。", "先别急着证明自己没事。"],
+          home: ["到安全的地方就好。", "剩下的慢慢说。"],
+          care: ["我是在意你。", "但我会把选择权留给你。"],
+          joke: ["这个话题很适合继续写下去。", "我在，下一句交给你。"]
+        }
+      };
+      if (existing) Object.assign(existing, role);
+      else characters.push(role);
+      state.character = "custom";
+      renderAll();
+      toast("角色已保存");
+    }
+
+    function nowTime() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function renderAll() {
+      renderSidebar();
+      renderCommunity();
+      renderChat();
+      renderTraining();
+      renderStudio();
+      bindPublishControls();
+    }
+
+    function bindPublishControls() {
+      const publish = $("#publishBtn");
+      const input = $("#postInput");
+      if (publish && !publish.dataset.bound) {
+        publish.dataset.bound = "1";
+        publish.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          publishPost();
+        });
+      }
+      if (input && !input.dataset.bound) {
+        input.dataset.bound = "1";
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.stopPropagation();
+            publishPost();
+          }
+        });
+      }
+    }
+
+    document.addEventListener("click", (event) => {
+      if (event.target && event.target.closest && event.target.closest("#publishBtn")) publishPost();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.target && event.target.id === "postInput" && event.key === "Enter") {
+        event.preventDefault();
+        publishPost();
+      }
+    });
+    $("#sendBtn").addEventListener("click", sendMessage);
+    $("#chatInput").addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+    });
+    $("#eventBtn").addEventListener("click", pushEvent);
+    $("#coachBtn").addEventListener("click", coach);
+    $("#rewriteBtn").addEventListener("click", rewriteTraining);
+    $("#saveRoleBtn").addEventListener("click", saveRole);
+    $("#createChatBtn").addEventListener("click", () => {
+      saveRole();
+      setView("chat");
+    });
+    $("#resetBtn").addEventListener("click", () => {
+      localStorage.removeItem("maas_posts");
+      localStorage.removeItem("maas_messages");
+      state.posts = seedPosts;
+      state.messages = {};
+      state.character = "zhou";
+      state.topic = "全都想看";
+      renderAll();
+      setView("community");
+      toast("演示数据已重置");
+    });
+    $$("[data-view]").forEach((button) => {
+      button.addEventListener("click", () => setView(button.dataset.view));
+    });
+    $$(".copy-delivery").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const target = $("#" + button.dataset.copy);
+        if (!target) return;
+        try {
+          await navigator.clipboard.writeText(target.innerText);
+          toast("已复制到剪贴板");
+        } catch (error) {
+          toast("复制失败，可手动选中文本");
+        }
+      });
+    });
+    document.addEventListener("click", (event) => {
+      if (event.target && event.target.id === "runModelArena") runModelArena();
+    });
+    document.addEventListener("change", (event) => {
+      if (event.target && event.target.id === "chatModelSelect") {
+        state.chatModel = event.target.value;
+        localStorage.setItem("maas_chat_model", state.chatModel);
+        state.llmOnline = null;
+        renderChat();
+        toast(`已切换到${currentModelLabel()}`);
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
+
+
+

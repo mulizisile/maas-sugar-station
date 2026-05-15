@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1400" viewBox="0 0 900 1400">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff7fb"/>
+      <stop offset=".55" stop-color="#ffe8f2"/>
+      <stop offset="1" stop-color="#fff7e7"/>
+    </linearGradient>
+    <pattern id="dots" width="180" height="180" patternUnits="userSpaceOnUse">
+      <path d="M42 52c-13-14 8-31 21-12 14-19 35-2 21 12L63 74 42 52z" fill="#ff8fbd" opacity=".22"/>
+      <circle cx="133" cy="54" r="18" fill="#ffd4e6" opacity=".36"/>
+      <path d="M112 126c8-12 24-12 32 0 8 11 2 25-16 25s-24-14-16-25z" fill="#fff" opacity=".72"/>
+      <path d="M25 127c9-8 22-8 31 0 8 7 6 18-7 20H32c-13-2-15-13-7-20z" fill="#d7f4ee" opacity=".5"/>
+      <path d="M145 138l6 12 13 2-10 9 3 13-12-6-12 6 3-13-10-9 13-2 6-12z" fill="#fff3a6" opacity=".45"/>
+    </pattern>
+  </defs>
+  <rect width="900" height="1400" fill="url(#g)"/>
+  <rect width="900" height="1400" fill="url(#dots)"/>
+</svg>

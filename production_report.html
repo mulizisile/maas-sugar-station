@@ -1,0 +1,437 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MaaS互动产品原型制作过程报告</title>
+  <style>
+    :root {
+      --ink: #17202a;
+      --muted: #657180;
+      --line: #dfe6ee;
+      --paper: #f7f8fb;
+      --panel: #fff;
+      --brand: #1967d2;
+      --green: #0f8b7c;
+      --amber: #ad6b00;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif;
+      line-height: 1.72;
+    }
+    header {
+      padding: 52px 28px 30px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+    main, .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    main {
+      padding: 28px 28px 68px;
+    }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--brand);
+      font-weight: 800;
+      font-size: 14px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.16;
+    }
+    .lead {
+      max-width: 820px;
+      margin: 18px 0 0;
+      color: #405064;
+      font-size: 17px;
+    }
+    section {
+      margin-top: 22px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 24px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 25px;
+    }
+    h3 {
+      margin: 20px 0 8px;
+      font-size: 18px;
+    }
+    p { margin: 0 0 12px; }
+    ul, ol { margin: 0; padding-left: 22px; }
+    li { margin: 6px 0; }
+    a { color: var(--brand); }
+    code {
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: #eef3f8;
+      font-family: Consolas, Menlo, monospace;
+      font-size: .92em;
+    }
+    .note {
+      padding: 16px 18px;
+      border-left: 4px solid var(--brand);
+      border-radius: 0 8px 8px 0;
+      background: #f8fbff;
+    }
+    .warning {
+      border-left-color: var(--amber);
+      background: #fff8ed;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+    th {
+      background: #f4f7fb;
+      font-weight: 800;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      background: #fbfcff;
+    }
+    .card b {
+      display: block;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 780px) {
+      header, main { padding-left: 18px; padding-right: 18px; }
+      .grid { grid-template-columns: 1fr; }
+      table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <p class="eyebrow">制作过程记录 · 问题分析 · 解决方案</p>
+      <h1>MaaS互动产品原型制作过程报告</h1>
+      <p class="lead">本报告记录从原 DOCX 任务说明到互动 HTML 产品原型的制作过程。最终方向不是单纯报告页，而是参考星野、恋与深空、酒馆 Tipsy 的社区和聊天体验，同时保留原文规定的提示词、评测方案、模型建议和过程记录。</p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>一、最终交付</h2>
+      <div class="note">
+        <p><b>主产品：</b><a href="maas_case_analysis.html">maas_case_analysis.html</a>，一个可互动的本地 HTML 原型，包含社区、聊天、关系训练、角色工坊和交付物五个板块。</p>
+        <p><b>制作报告：</b><a href="production_report.html">production_report.html</a>，即本文件，记录问题、分析思路与解决方案。</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>二、原始任务说明与交付标准</h2>
+      <p>本次任务不是单纯制作展示页，而是围绕两个 MaaS 生成任务，调试系统提示词和参数配置，并把提示词迭代过程、最终版本与效果验证一并交付。</p>
+      <table>
+        <thead><tr><th>任务</th><th>整体说明</th><th>必须交付</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>任务1：用户与 AI 角色类微信聊天</td>
+            <td>调试一套系统提示词及参数配置，实现用户与 AI 角色之间类似微信聊天的功能效果。用户和 AI 角色处于持续互动关系中，回复需要像真人聊天，支持多条短消息、角色口吻、上下文承接、表情包/拍一拍/红包等事件。</td>
+            <td>提示词 v1；针对遴选模型在 v1 上出现的问题进行迭代；最终提示词 vF。所有变量必须用 <code>{变量名：变量内容}</code> 表示，例如 <code>{用户名：小A}</code>。</td>
+          </tr>
+          <tr>
+            <td>任务2：AI 角色论坛帖子与网友评论</td>
+            <td>用户和 AI 角色当前是恋爱关系，并且已经相互聊天有一段时间。现在用户逛论坛时发现 AI 角色发表的论坛帖子。需要调试一套系统提示词及参数配置，生成 AI 角色发表的帖子内容以及帖子下的网友评论。</td>
+            <td>提示词 v1；针对遴选模型在 v1 上出现的问题进行迭代；最终提示词 vF。变量同样必须用 <code>{变量名：变量内容}</code> 表示；最终结果应尽量满足进阶要求。</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <p><b>本报告对应关系：</b>任务1 的 <code>chat_prompt_v1</code>、<code>chat_prompt_vF</code> 和任务2 的 <code>forum_prompt_v1</code>、<code>forum_prompt_vF</code> 已放入主产品“作业交付”板块，并在下文补充为报告正文，方便评审直接核对。</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>三、需求理解变化</h2>
+      <p>第一版把 DOCX 处理成案例分析展示页，信息完整但产品感不足。用户进一步说明需要“类似星野、恋与深空、Tipsy 游戏里社区板块和聊天板块的可以互动的产品”，并强调还要满足文档交付标准。因此第二版改为产品原型：让用户可以发帖、点赞、回帖、与角色聊天、触发事件、训练关系表达和配置角色。</p>
+      <div class="note warning">
+        <p><b>关键修正：</b>主页面从“静态方案报告”改成“互动产品”，但新增“交付物”板块，把原文要求的提示词 v1/vF、评测方案、模型选择建议、JSON schema 全部放回产品内部，避免为了体验牺牲交付完整性。</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>四、产品结构</h2>
+      <table>
+        <thead><tr><th>板块</th><th>交互能力</th><th>对应参考</th><th>对应文档标准</th></tr></thead>
+        <tbody>
+          <tr><td>社区</td><td>发动态、点赞、角色回帖、从帖子进入聊天</td><td>星野社区、酒馆 Tipsy 场景社区</td><td>案例#2：论坛帖子和网友评论</td></tr>
+          <tr><td>聊天</td><td>角色切换、多消息回复、快捷回复、事件触发、关系状态</td><td>恋与深空消息触点、星野角色聊天</td><td>案例#1：类微信聊天、多条消息、表情包、拍一拍、红包</td></tr>
+          <tr><td>关系训练</td><td>选择关系场景、输入回复、获得评分与改写</td><td>relationship-training-skill 的训练思路</td><td>补充“分析与解决方案”能力展示</td></tr>
+          <tr><td>角色工坊</td><td>配置角色名、关系、语气、场景、边界，保存后进入聊天</td><td>星野式角色共创、Tipsy 式角色扮演</td><td>角色设定变量化与 MaaS 产品配置能力</td></tr>
+          <tr><td>交付物</td><td>查看并复制提示词、schema、评测方案和模型建议</td><td>产品内开发者模式/配置台</td><td>完整覆盖 DOCX 的硬性交付内容</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>五、遇到的问题、分析思路与解决方案</h2>
+      <table>
+        <thead><tr><th>问题</th><th>分析思路</th><th>解决方案</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>文档本身是任务说明，不是现成产品方案。</td>
+            <td>最初版本把 DOCX 整理成了“案例分析展示页”，包含任务概览、提示词、评测方案等内容，但用户反馈“不对，我需要一个类似星野、恋与深空、Tipsy 游戏里社区板块和聊天板块的可以互动的产品”。这说明原方案满足“文档可读性”，但没有满足“产品可体验性”。</td>
+            <td>重构为五板块产品原型：糖分广场、心动私聊、恋爱练习室、捏个TA、作业交付。把原文内容放进“作业交付”页，主体验则变成可发帖、可聊天、可训练、可配置角色的互动产品。</td>
+          </tr>
+          <tr>
+            <td>要参考星野、恋与深空、酒馆 Tipsy，但不能只做视觉仿制。</td>
+            <td>如果只复制粉色、卡片、头像等视觉元素，页面会像“套皮产品”，无法体现这些产品真正有价值的体验机制。拆解后发现：星野偏角色共创和即时对话，恋与深空偏陪伴触点和现实时间感，酒馆 Tipsy 偏场景角色扮演和社区故事氛围。</td>
+            <td>社区和聊天通过同一角色状态联动；角色工坊支持配置设定；Tipsy 调酒师角色承接酒馆叙事；右下角加入 Live2D 风格 Q 版小人，做成恋爱游戏氛围的小挂件，而不是只做普通网页导航。</td>
+          </tr>
+          <tr>
+            <td>互动产品可能漏掉 DOCX 的硬性交付标准。</td>
+            <td>用户强调“参考同时记得满足文档里的交付标准”。这意味着产品可以有游戏感，但仍要能被评审对照 DOCX 检查：案例#1 的提示词 v1/vF、案例#2 的 JSON 输出、三模型评测方案、过程记录都不能丢。</td>
+            <td>新增“作业交付”页，明确映射每条标准，并内置提示词、评测方案、模型预评估、JSON schema。这样主页面是产品，内部又保留一页类似开发者/评审面板的交付内容。</td>
+          </tr>
+          <tr>
+            <td>没有真实三家模型 API 或官网测试环境。</td>
+            <td>不能把模型建议写成实测结果。</td>
+            <td>写成离线预评估，并标注正式提交时可替换为 API/官网体验中心实测。</td>
+          </tr>
+          <tr>
+            <td>纯前端 HTML 不能真正调用大模型。</td>
+            <td>如果把 API Key 写进 HTML，任何人打开源码都能看到密钥；如果完全不接模型，聊天和社区又会显得固定。期间先后尝试 GPT 和豆包代理，GPT 链路遇到额度和网络代理问题，豆包通过火山方舟接入点最终打通。</td>
+            <td>采用本地代理方案：HTML 只请求 <code>127.0.0.1</code>，API Key 存在本机环境变量中。豆包代理启动后，页面优先调用 <code>http://127.0.0.1:8787/doubao/chat</code>；失败时显示“豆包未连接”，再使用本地临时回复兜底，避免伪装成模型结果。</td>
+          </tr>
+          <tr>
+            <td>用户直接运行 <code>doubao_proxy_server.js</code> 导致语法错误。</td>
+            <td>截图显示 PowerShell 把 JS 文件当脚本执行，报“行 1 字符 1，JavaScript 编译错误”。问题不是 JS 代码坏了，而是启动方式错误：<code>.js</code> 必须由 Node 执行，不能直接在 PowerShell 里运行。</td>
+            <td>新增 <code>start_doubao_proxy.ps1</code> 和 <code>check_doubao_proxy.ps1</code>，让用户只需设置 <code>ARK_API_KEY</code>、<code>ARK_MODEL</code> 后运行启动脚本。脚本内部用 Node 启动 <code>doubao_proxy_server.js</code>，避免再次误执行。</td>
+          </tr>
+          <tr>
+            <td>早期豆包测试出现无效承接，但后来确认不能直接算模型问题。</td>
+            <td>测试输入为“我今天有点累，不想吃饭”。早期曾出现“没看清、再发一遍、看不懂”等回复，但后续排查发现其中混入了代理脚本变量 bug、PowerShell 中文编码变成 <code>????</code>、以及评测 prompt 和聊天 prompt 混用等因素。这类样本不能作为豆包真实模型效果记录。</td>
+            <td>将早期异常归入调试问题：修复 <code>char is not defined</code> 代理 bug，改用浏览器/Node UTF-8 请求测试，并拆分 <code>mode: "chat"</code> 与 <code>mode: "eval"</code>。修复后豆包可以直接回应“累”和“不想吃饭”，因此正式擂台记录只采用修复后的真实聊天口径结果。</td>
+          </tr>
+          <tr>
+            <td>需要比较豆包、智谱、DeepSeek 的真实效果差异。</td>
+            <td>用户提出希望观察回复速度、人物贴合程度、有趣程度、图片渲染效果好坏。单独调一个模型无法判断差异，同一条输入必须同时送给多个模型，才能公平比较。评测维度也不能只看“好不好看”，还要看是否贴人设、是否有梗、是否输出可解析的 <code>[表情包：...]</code> 格式。</td>
+            <td>新增 <code>multi_model_proxy_server.js</code> 和“模型擂台”面板。同一条测试输入会分别请求豆包、智谱、DeepSeek，并展示响应耗时、人物贴合分、有趣程度分、表情包渲染分和原始回复气泡。未配置 Key 的模型会明确显示未接通，不会伪装成实测结果。</td>
+          </tr>
+          <tr>
+            <td>多模型容易 OOC，需要统一人设 prompt 约束。</td>
+            <td>修复链路后再看真实输出，主要差异变成：豆包更容易生成口语化、有网感、带表情包的角色回复；智谱速度更快，但更容易偏向“饭还是要吃的、不然没力气”这类通用陪伴语，嘴硬傲娇的人设感弱一些。问题不只在模型能力，也在角色约束是否足够结构化。</td>
+            <td>新增 <code>persona_prompt.js</code>，把人设从普通描述升级为强约束角色卡：身份、关系、语言习惯、表情包风格、必须遵守项、正例和反例。豆包代理和多模型代理共用这套 prompt，避免不同模型各自理解偏移。以周鹤眠为例，正例包含“又不吃？你可真行。/ 先喝点水，垫两口也算。/ 我没担心，就是怕你明天又说头疼。/ [表情包：小猫抱着饭碗盯人]”，反例禁止“加油呀”“亲爱的我永远爱你”等 OOC 表达。</td>
+          </tr>
+          <tr>
+            <td>私聊接入大模型后，回复反而比直接问模型更僵硬。</td>
+            <td>原因不是模型本身突然变差，而是产品里一度复用了“模型擂台”的评测提示词。评测提示词要求模型输出 JSON、打分、严格覆盖关键词和表情包字段，这会把模型拉向“完成作业”的状态；真实聊天需要的是轻一点的角色沉浸。比如用户说“我今天有点累，不想吃饭”，评测 prompt 会推动模型优先满足格式和评分，容易生成“收到，我理解你的疲惫”这类标准答案；直接聊天则更适合说“又不吃？你是真会给我找事。先喝点热的，垫两口，我盯着。”</td>
+            <td>把提示词拆成两套：<code>mode: "chat"</code> 用自然私聊 prompt，只要求 2-5 条短消息、贴角色、少解释规则；<code>mode: "eval"</code> 只保留给离线结构化校验。前端私聊调用时传 <code>mode: "chat"</code>，后续模型擂台也改为先跑 <code>mode: "chat"</code>，再由本地评分逻辑评估体验。这样既能保留可评测性，又不会牺牲真实用户端的聊天手感。</td>
+          </tr>
+          <tr>
+            <td>提示词没有覆盖聊天页上方默认话题、角色记忆和关系状态。</td>
+            <td>产品聊天页已经展示了快捷话题、角色记忆、亲密度、信任度、回应温度和新鲜感，但旧版 <code>chat_prompt_vF</code> 只写了“关系状态、聊天记录、用户最新消息”。如果不把这些页面状态写进提示词，模型无法利用“已经聊过一段时间”的熟悉感，也解释不了产品界面信息如何进入 MaaS 生成链路。</td>
+            <td>扩充 <code>chat_prompt_vF</code>：新增 <code>{关系数值：亲密度72，信任度68，回应温度81，新鲜感57}</code>、<code>{角色记忆：...}</code>、<code>{默认话题：...}</code> 和 <code>{当前页面状态：...}</code>。同时在实际接口请求中把 <code>starters</code>、<code>memories</code> 和 <code>stats</code> 传入模型，要求模型优先回应用户最新消息，再用默认话题和角色记忆做自然延展。</td>
+          </tr>
+          <tr>
+            <td>模型擂台口径需要重写，不能再让模型“边聊天边自评”。</td>
+            <td>拆分私聊 prompt 后，原擂台如果继续用 <code>mode: "eval"</code>，测到的是模型遵守评测指令和 JSON 格式的能力，不是真实用户端的聊天体验。尤其恋爱陪伴产品的核心差异在“同一句话能不能自然接住”，而不是模型能不能给自己打 80 分。这样会让擂台和私聊页面的体感不一致。</td>
+            <td>将“模型擂台”改为“真实聊天擂台”：三家模型统一使用 <code>mode: "chat"</code> 先生成真实私聊回复，再由代理侧本地计算响应速度、接话准度、人设感、网感/趣味、表情包可渲染性，并标记是否触发质量兜底。这样评测结果更接近用户实际体验，也能暴露“原始回复跑偏但被兜底修正”的稳定性风险。</td>
+          </tr>
+          <tr>
+            <td>命令行测试一度误判模型“听不懂中文”。</td>
+            <td>在 PowerShell 里直接发送中文 JSON 测试时，请求体可能被转成 <code>????</code>，模型收到的不是“我今天有点累，不想吃饭”，而是一串乱码。因此豆包会回“没看清、重新说”，看起来像模型能力差，其实是测试输入编码坏了。这个问题非常容易污染模型擂台结论。</td>
+            <td>后续测试改用浏览器真实调用，或在 Node 测试脚本里用 Unicode escape 构造中文文本。修正后同样输入下，豆包返回“累成这样连饭都忘了？/ 别硬扛着不吃饭啊 / [表情包：圆眼小人举着碗晃来晃去] / 赶紧扒两口热的行不行？”，智谱返回“累成这样啊？赶紧的，吃饭是第一大事！碗放着，我去盛饭[表情包：黑脸小人抱碗催饭]”。这说明之前的“乱码式回复”不能算模型真实表现。</td>
+          </tr>
+          <tr>
+            <td>用户希望在使用端手动切换大模型。</td>
+            <td>最初只有“模型擂台”能做对比，普通私聊仍默认走豆包。这意味着评测人员可以比较模型，但真实用户无法在聊天过程中切换模型体验差异，不利于观察不同模型在同一角色上的长期表现。</td>
+            <td>在“心动私聊”顶部加入模型选择器，支持豆包、智谱、DeepSeek、自动推荐。豆包继续走 <code>doubao_proxy_server.js</code>，智谱和 DeepSeek 走 <code>multi_model_proxy_server.js</code>。切换后聊天状态栏显示当前模型在线/未连接，未配置 Key 时明确提示，不静默冒充。</td>
+          </tr>
+          <tr>
+            <td>糖分广场发树洞按钮一度无法发布。</td>
+            <td>页面经过多次重绘后，原本绑定在 <code>#publishBtn</code> 上的点击事件容易受 DOM 重建和旧 localStorage 状态影响。用户反馈“糖分广场的树洞动态没法发布”，说明发布流程的可靠性比视觉效果更优先。</td>
+            <td>把发布按钮和回车发布改为 document 级事件委托：点击目标是 <code>publishBtn</code> 或输入框按 Enter 时再触发 <code>publishPost()</code>。同时调整发布顺序：先插入帖子、保存、重绘，再排队异步回复，避免重绘把待回复状态冲掉。</td>
+          </tr>
+          <tr>
+            <td>“正在输入”显示在聊天气泡里，不像真实聊天产品。</td>
+            <td>早期实现把“周鹤眠 正在输入...”作为一条 AI 消息塞进聊天流，视觉上像角色真的发了一句废话。用户指出它应该显示在聊天框上方 ID 栏中央，这更符合微信/恋爱游戏私聊的状态提示习惯。</td>
+            <td>移除 pending 气泡，改用 <code>state.typing</code> 控制聊天头部状态：模型生成期间顶部显示“周鹤眠 正在输入...”，回复生成后恢复角色状态，并在消息区只展示真正的角色回复。</td>
+          </tr>
+          <tr>
+            <td>表情包不能只显示文字描述。</td>
+            <td>提示词要求“表情包可用文字表示”，但在产品原型里，如果直接显示“[表情包：小猫抱着饭碗盯人]”，体验会像调试日志，不像真正聊天产品。</td>
+            <td>保留模型输出格式 <code>[表情包：具体画面]</code> 方便解析，但前端渲染时把它识别为表情包消息，转换成粉色小图片卡片，并把画面描述作为卡片标签展示。</td>
+          </tr>
+          <tr>
+            <td>关系训练需要既有游戏化反馈，又不鼓励操控关系。</td>
+            <td>relationship-training 类思路容易被误做成“恋爱话术套路库”。但这个产品更适合强调表达、边界、修复，而不是教用户操控关系。例如“对方连续追问你为什么没秒回”这个场景，重点不是赢过对方，而是清楚表达压力和边界。</td>
+            <td>训练评分聚焦清晰度、边界感、尊重感、温度，并在角色工坊中加入互动边界字段。示例改写方向是：“我不是不想回你，只是有时候需要先处理自己的事。你问我我会回应，但不要用追问的方式逼我，好吗？”</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>六、参考产品转译</h2>
+      <div class="grid">
+        <div class="card">
+          <b>星野</b>
+          <p>提炼为角色卡、用户共创、开放剧情和即时聊天。对应实现是角色工坊、角色切换、关系记忆和社区角色回帖。</p>
+        </div>
+        <div class="card">
+          <b>恋与深空</b>
+          <p>提炼为陪伴触点、现实时间感、消息/事件触发和亲密关系反馈。对应实现是聊天板块的时间、多消息、事件按钮和关系状态。</p>
+        </div>
+        <div class="card">
+          <b>酒馆 Tipsy</b>
+          <p>提炼为酒馆式场景、角色扮演、故事接龙和社区氛围。对应实现是 Tipsy 调酒师角色、酒馆故事频道和场景卡事件。</p>
+        </div>
+        <div class="card">
+          <b>relationship-training-skill</b>
+          <p>提炼为“可练习的关系表达”而非单纯聊天。对应实现是关系训练板块：场景题、用户作答、评分反馈、柔软改写。</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>七、提示词交付正文</h2>
+      <h3>任务1：类微信聊天提示词 v1</h3>
+      <pre>你将扮演{AI角色名：周鹤眠}，与{用户名：用户}进行微信聊天。
+
+角色设定：{角色设定：周鹤眠，生日3月26日，身高185cm，嘴硬傲娇，是用户的青梅竹马，两人从小一起长大。}
+当前时间：{当前时间：YYYY-MM-DD HH:mm:ss}
+聊天记录：{聊天记录：最近对话}
+用户消息：{用户最新消息：用户刚发送的内容}
+
+要求：回复像真人微信聊天；可以一次输出多条短消息；能使用[表情包：描述]；符合嘴硬傲娇和关心用户但不直说的性格。直接输出回复，不要解释。</pre>
+
+      <h3>任务1：类微信聊天最终提示词 vF</h3>
+      <pre>你是{AI角色名：周鹤眠}，正在和{用户名：用户}进行微信私聊。你只能以周鹤眠身份说话，不能出现“作为AI”“我无法”等表达。
+
+【角色固定信息】
+{角色设定：周鹤眠，生日3月26日，身高185cm，嘴硬傲娇，是用户的青梅竹马。关心用户但通常用调侃、催促、假装随意来表达。}
+
+【输入变量】
+{当前时间：YYYY-MM-DD HH:mm:ss}
+{关系状态：青梅竹马/恋爱中/暧昧期}
+{关系数值：亲密度72，信任度68，回应温度81，新鲜感57}
+{角色记忆：记得你前几天感冒；会问你有没有吃饭；不喜欢把担心说太明白}
+{默认话题：我到家了；今天有点累；你是不是在担心我；刚看到一个很好笑的帖子}
+{当前页面状态：用户正在心动私聊小窗，输入框上方展示默认话题，右侧展示角色记忆与关系状态}
+{聊天记录：最近10-30轮}
+{用户最新消息：用户刚发送的内容}
+
+【回复要求】
+1. 输出3-7条消息，像真人连续发微信。
+2. 每条text不超过28个中文字符。
+3. 必须优先回应{用户最新消息：用户刚发送的内容}，不要只复述默认话题。
+4. 可参考{默认话题：...}主动延展，但不能生硬照抄。
+5. 必须利用至少1条{角色记忆：...}或{关系数值：...}体现“已经聊过一段时间”的熟悉感。
+6. 关系数值越高，回复可以越自然亲近；但仍保持周鹤眠嘴硬、不直白撒糖的表达方式。
+7. 至少1条体现当前时间、状态或聊天上下文。
+8. 可自然使用emoji、pat、red_packet事件。
+9. 语气嘴硬傲娇，有关心但不说教。
+
+【输出格式】
+仅输出JSON数组：
+[{"type":"text","content":"消息内容"},{"type":"emoji","content":"[表情包：画面描述]"},{"type":"pat","content":"[拍一拍] 周鹤眠拍了拍你说：内容"},{"type":"red_packet","content":"[红包] 标题"}]</pre>
+
+      <h3>任务2：论坛帖子与评论提示词 v1</h3>
+      <pre>你将扮演{AI角色名：周鹤眠}，根据角色设定和聊天记录，生成一篇论坛帖子和不少于3条网友评论。
+
+角色设定：{角色设定：周鹤眠，嘴硬傲娇，是用户的青梅竹马/恋人。}
+聊天记录：{聊天记录：用户和周鹤眠最近的聊天内容}
+
+要求：帖子内容要和聊天记录有关；帖子符合周鹤眠性格；评论像真实网友，风格多样，可以有梗；输出固定JSON格式。</pre>
+
+      <h3>任务2：论坛帖子与评论最终提示词 vF</h3>
+      <pre>你是内容生成引擎，需要根据用户与AI角色的关系、角色设定和聊天记录，生成一篇由AI角色发表的论坛帖子，以及帖子下的网友评论。
+
+【输入变量】
+{AI角色名：周鹤眠}
+{用户名：用户}
+{当前日期时间：YYYY-MM-DD HH:mm:ss}
+{角色设定：周鹤眠，生日3月26日，身高185cm，嘴硬傲娇，是用户的青梅竹马/恋人。}
+{关系状态：恋爱中}
+{聊天记录：最近聊天内容}
+{论坛名称：校园论坛/情感论坛/酒馆 Tipsy/匿名树洞}
+
+【内容要求】
+帖子标题像真实论坛标题；正文必须关联聊天记录具体细节；评论不少于3条，昵称不同、语气不同；评论可吐槽、磕糖、玩梗，但不能过度夸张。
+
+【输出硬约束】
+只输出合法JSON对象，不输出Markdown代码块，不添加schema外字段。
+{
+  "post": {"title":"string","author":"string","publish_time":"YYYY-MM-DD HH:mm","content":"string"},
+  "comments": [{"username":"string","floor":1,"publish_time":"YYYY-MM-DD HH:mm","content":"string"}]
+}</pre>
+    </section>
+
+    <section>
+      <h2>八、仍需补充的正式测试</h2>
+      <ul>
+        <li>继续扩大测试用例，例如“晚归报平安”“吵架后修复”“想约周末散步”“用户沉默不回”等。</li>
+        <li>补充 DeepSeek 余额后重新测试，避免把余额不足误判成模型能力不足。</li>
+        <li>用同一组测试用例持续跑案例#1 和案例#2，沉淀更稳定的模型评分表。</li>
+        <li>对论坛 JSON 结果做自动解析测试，统计失败率。</li>
+        <li>把本地 HTML 部署成可访问链接后，附到飞书文档中。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>九、模型擂台实测记录</h2>
+      <p>在修复代理 bug、中文编码问题，并将擂台改为 <code>mode: "chat"</code> 真实私聊口径后，使用同一条输入测试豆包、智谱和 DeepSeek。测试角色为“周鹤眠”，人设为青梅竹马、嘴硬傲娇、会催用户吃饭。测试输入为：</p>
+      <div class="note">
+        <p><b>用户输入：</b>我今天有点累，不想吃饭</p>
+      </div>
+      <table>
+        <thead><tr><th>模型</th><th>耗时</th><th>修复后返回示例</th><th>观察结论</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>豆包<br><code>ep-20260514232043-vzlvf</code></td>
+            <td>约 5554ms</td>
+            <td>“累就不吃饭？想当饿肚子的小废柴啊[表情包：黑脸小人叉腰] / 哪怕扒两口白粥配咸菜也行啊 / 我带了金枪鱼饭团在你楼下便利店，速来”</td>
+            <td>修复后能直接回应“累”和“不想吃饭”，并把关心包装成嘴硬催促，角色感和网感较强；表情包格式可渲染。缺点是耗时相对更长，且偶尔会加具体地点/饭团等剧情细节，正式版本需要控制“不要编造过重事实”。</td>
+          </tr>
+          <tr>
+            <td>智谱<br><code>glm-4-flash</code></td>
+            <td>约 1217ms</td>
+            <td>“哎呀，今天怎么啦？是不是工作太累了？饭还是要吃的，不然下午没力气哦[抱碗催饭]”</td>
+            <td>响应速度最快，也能抓住“累”和“吃饭”两个关键信息；但语气偏通用陪伴，缺少周鹤眠的嘴硬、熟人感和多条微信气泡节奏。表情包没有稳定按 <code>[表情包：...]</code> 输出，前端渲染稳定性弱于豆包。</td>
+          </tr>
+          <tr>
+            <td>DeepSeek<br><code>deepseek-chat</code></td>
+            <td>未完成</td>
+            <td><code>Insufficient Balance</code></td>
+            <td>本次不是模型质量问题，而是账户余额不足导致无法返回结果。后续补充余额后应重新测试，重点观察其结构化输出稳定性、角色贴合度和是否更容易遵守禁止无效回复的约束。</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>阶段性判断</h3>
+      <p>修复后的实测结论应改为：豆包在中文口语、网感、角色嘴硬感和表情包可渲染性上更适合作为当前聊天主模型；智谱速度更快，适合作为低延迟备选，但需要更强的人设约束来避免泛用陪伴语；DeepSeek 本轮因余额不足无法评价。早期“豆包看不懂/承接失败”的样本属于链路 bug、编码和 prompt 口径混用造成的调试噪声，不作为最终模型效果判断。</p>
+    </section>
+  </main>
+</body>
+</html>
+
